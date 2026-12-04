@@ -36,3 +36,11 @@ npm run build
 - Aucune donnée client réelle
 
 Les modules affichés sont des espaces prévus, pas des fonctionnalités déjà opérationnelles.
+
+## Base de données
+
+Le schéma PostgreSQL est défini dans `prisma/schema.prisma`.
+Voir `prisma/README.md` pour les principes de cloisonnement et les étapes
+d'initialisation locale. Copier `.env.example` vers `.env` uniquement après
+avoir créé une base locale ; ne jamais committer le fichier `.env`.
+
