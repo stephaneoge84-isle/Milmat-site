@@ -7,12 +7,15 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "db:generate": "prisma generate",
+    "db:validate": "prisma validate"
   },
   "dependencies": {
     "next": "^16.1.0",
     "react": "^19.2.0",
-    "react-dom": "^19.2.0"
+    "react-dom": "^19.2.0",
+    "@prisma/client": "^6.19.0"
   },
   "devDependencies": {
     "@types/node": "^22.15.0",
@@ -21,6 +24,7 @@
     "eslint": "^9.0.0",
     "eslint-config-next": "^16.1.0",
     "typescript": "^5.9.0",
-    "@eslint/eslintrc": "^3.3.1"
+    "@eslint/eslintrc": "^3.3.1",
+    "prisma": "^6.19.0"
   }
 }
