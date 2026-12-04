@@ -1,78 +1,28 @@
-const modules = [
-  {
-    number: "01",
-    name: "Accompagnement",
-    description: "Suivi des besoins, diagnostic et plans d'action.",
-    status: "Module pilote",
-  },
-  {
-    number: "02",
-    name: "Formation",
-    description: "Parcours, sessions et suivi des compétences.",
-    status: "À construire",
-  },
-  {
-    number: "03",
-    name: "Gestion & pilotage",
-    description: "Indicateurs, trésorerie et tableaux de bord.",
-    status: "À construire",
-  },
-  {
-    number: "04",
-    name: "Services juridiques",
-    description: "Outils spécialisés et analyse documentaire.",
-    status: "Module indépendant",
-  },
-];
-
-export default function Home() {
-  return (
-    <main className="shell">
-      <header className="topbar">
-        <a className="brand" href="/" aria-label="MILMAT OS accueil">
-          <span className="brand-mark">M</span>
-          <span>MILMAT <small>OS</small></span>
-        </a>
-        <span className="environment">ENVIRONNEMENT DE DÉVELOPPEMENT</span>
-      </header>
-
-      <section className="hero">
-        <p className="eyebrow">FORMATION · CONSEIL · ACCOMPAGNEMENT</p>
-        <h1>Un environnement commun.<br /><em>Des métiers connectés.</em></h1>
-        <p className="intro">
-          MILMAT OS rassemble progressivement les outils et les services de
-          MILMAT dans un espace de travail cohérent, sécurisé et évolutif.
-        </p>
-        <div className="hero-meta">
-          <span className="status-dot" />
-          Fondation technique initialisée
-        </div>
-      </section>
-
-      <section className="modules" aria-labelledby="modules-title">
-        <div className="section-heading">
-          <div>
-            <p className="eyebrow">ARCHITECTURE MODULAIRE</p>
-            <h2 id="modules-title">Les espaces de travail</h2>
-          </div>
-          <span className="count">04 MODULES PRÉVUS</span>
-        </div>
-        <div className="module-grid">
-          {modules.map((module) => (
-            <article className="module-card" key={module.number}>
-              <span className="module-number">{module.number}</span>
-              <h3>{module.name}</h3>
-              <p>{module.description}</p>
-              <span className="module-status">{module.status}</span>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      <footer>
-        <span>MILMAT Formation & Conseil</span>
-        <span>Socle applicatif — version 0.1.0</span>
-      </footer>
-    </main>
-  );
+"use client";
+import { FormEvent, useState } from "react";
+type View = "dashboard" | "accompagnement" | "documents" | "indicateurs" | "profil";
+type CaseItem = { id: number; title: string; detail: string; status: string; date: string };
+const nav: {id:View;label:string;mark:string}[] = [
+{id:"dashboard",label:"Vue d'ensemble",mark:"⌂"},{id:"accompagnement",label:"Accompagnement",mark:"↗"},{id:"documents",label:"Mes documents",mark:"▤"},{id:"indicateurs",label:"Indicateurs",mark:"▥"},{id:"profil",label:"Mon espace",mark:"○"}];
+const initial:CaseItem[]=[
+{id:1,title:"Organisation de la trésorerie",detail:"Faire le point sur les entrées et sorties de trésorerie.",status:"En cours",date:"Mis à jour récemment"},
+{id:2,title:"Développement commercial",detail:"Structurer le suivi des devis et des relances clients.",status:"À préparer",date:"À planifier"}];
+export default function Home(){
+const [view,setView]=useState<View>("dashboard"),[cases,setCases]=useState<CaseItem[]>(initial),[showForm,setShowForm]=useState(false),[title,setTitle]=useState(""),[detail,setDetail]=useState(""),[notice,setNotice]=useState("");
+function createCase(e:FormEvent<HTMLFormElement>){e.preventDefault();if(!title.trim())return;setCases(v=>[{id:Date.now(),title:title.trim(),detail:detail.trim()||"Besoin à préciser lors du premier échange.",status:"À qualifier",date:"Créé à l'instant"},...v]);setTitle("");setDetail("");setShowForm(false);setView("accompagnement");setNotice("Votre demande a été ajoutée à cet aperçu de démonstration.");}
+const active=nav.find(x=>x.id===view)?.label??"Vue d'ensemble";
+return <main className="workspace"><aside className="sidebar"><a className="brand" href="/"><span className="brand-mark">M</span><span>MILMAT <small>OS</small></span></a><div className="workspace-label">ESPACE ARTISAN</div><nav className="side-nav" aria-label="Navigation principale">{nav.map(x=><button key={x.id} className={view===x.id?"nav-item active":"nav-item"} onClick={()=>{setView(x.id);setNotice("");}}><span className="nav-mark">{x.mark}</span>{x.label}</button>)}</nav><div className="sidebar-bottom"><span className="demo-indicator"><i/>Mode démonstration</span><span className="sidebar-foot">MILMAT Formation & Conseil</span></div></aside>
+<section className="main-panel"><header className="workspace-topbar"><div className="breadcrumb">MILMAT OS <span>/</span> {active}</div><div className="profile-chip"><span className="avatar">A</span><span>Compte artisan<small>Profil de démonstration</small></span></div></header>
+<div className="content-area">{notice&&<div className="notice" role="status">{notice}</div>}
+{view==="dashboard"&&<><div className="welcome-row"><div><p className="eyebrow">VOTRE ESPACE DE TRAVAIL</p><h1>Bonjour, et bienvenue.</h1><p className="lead">Retrouvez ici vos dossiers, vos prochaines actions et les repères utiles au pilotage de votre activité.</p></div><button className="primary-button" onClick={()=>{setView("accompagnement");setShowForm(true);}}>＋ Nouvelle demande</button></div>
+<div className="welcome-banner"><div><span className="banner-kicker">UN POINT DE DÉPART</span><h2>Votre activité avance.<br/><em>Faisons le point ensemble.</em></h2><p>Décrivez une difficulté ou un objectif. MILMAT vous aide à clarifier la situation et à organiser les prochaines étapes.</p><button className="banner-link" onClick={()=>{setView("accompagnement");setShowForm(true);}}>Présenter mon besoin <span>→</span></button></div><div className="banner-orbit" aria-hidden="true"><div className="orbit-ring ring-one"/><div className="orbit-ring ring-two"/><div className="orbit-core">M</div></div></div>
+<div className="section-title-row"><div><p className="eyebrow">VOTRE ACTIVITÉ</p><h2>En un coup d'œil</h2></div><span className="subtle-label">APERÇU DE DÉMONSTRATION</span></div><div className="metric-grid"><article className="metric-card"><span className="metric-label">Dossiers suivis</span><strong>{cases.length.toString().padStart(2,"0")}</strong><span className="metric-foot">Demandes et accompagnements</span></article><article className="metric-card"><span className="metric-label">Actions à préparer</span><strong>02</strong><span className="metric-foot">À organiser avec votre conseiller</span></article><article className="metric-card"><span className="metric-label">Documents</span><strong>03</strong><span className="metric-foot">Exemples fictifs</span></article></div>
+<div className="section-title-row dossier-heading"><div><p className="eyebrow">SUIVI PERSONNALISÉ</p><h2>Vos dossiers récents</h2></div><button className="text-button" onClick={()=>setView("accompagnement")}>Voir les dossiers →</button></div><div className="case-list">{cases.slice(0,2).map(x=><button className="case-row" key={x.id} onClick={()=>setView("accompagnement")}><span className="case-icon">↗</span><span className="case-copy"><strong>{x.title}</strong><small>{x.detail}</small></span><span className={x.status==="En cours"?"case-status ongoing":"case-status"}>{x.status}</span><span className="case-date">{x.date}</span><span className="case-arrow">→</span></button>)}</div></>}
+{view==="accompagnement"&&<><div className="page-heading"><p className="eyebrow">ESPACE MÉTIER · 01</p><h1>Accompagnement</h1><p className="lead">Un espace pour exprimer vos besoins, suivre les sujets travaillés et garder le fil des décisions.</p></div><div className="action-panel"><div><span className="panel-kicker">UN BESOIN, UN PREMIER PAS</span><h2>Sur quoi souhaitez-vous avancer ?</h2><p>Présentez une difficulté, une question ou un objectif. Votre demande sera structurée dans un dossier de suivi.</p></div><button className="primary-button" onClick={()=>setShowForm(v=>!v)}>{showForm?"Fermer":"＋ Créer un dossier"}</button></div>
+{showForm&&<form className="request-form" onSubmit={createCase}><div className="form-heading"><div><p className="eyebrow">NOUVEAU DOSSIER</p><h2>Présentez votre besoin</h2></div><span className="form-step">01 / 01</span></div><label htmlFor="case-title">Quel est le sujet ?</label><input id="case-title" value={title} onChange={e=>setTitle(e.target.value)} placeholder="Ex. : améliorer le suivi de ma trésorerie" required/><label htmlFor="case-detail">Quelques précisions (facultatif)</label><textarea id="case-detail" value={detail} onChange={e=>setDetail(e.target.value)} placeholder="Décrivez votre situation en quelques phrases…" rows={4}/><div className="form-actions"><span>Vous pourrez préciser ces éléments avec MILMAT.</span><button className="primary-button" type="submit">Enregistrer la demande →</button></div></form>}
+<div className="section-title-row dossier-heading"><div><p className="eyebrow">VOTRE SUIVI</p><h2>Dossiers d'accompagnement</h2></div><span className="subtle-label">{cases.length} DOSSIER(S)</span></div><div className="case-list">{cases.map(x=><article className="case-row static-row" key={x.id}><span className="case-icon">↗</span><span className="case-copy"><strong>{x.title}</strong><small>{x.detail}</small></span><span className={x.status==="En cours"?"case-status ongoing":"case-status"}>{x.status}</span><span className="case-date">{x.date}</span></article>)}</div></>}
+{view==="documents"&&<><div className="page-heading"><p className="eyebrow">VOTRE ESPACE DOCUMENTAIRE</p><h1>Mes documents</h1><p className="lead">Un point de rassemblement pour les pièces utiles à votre accompagnement.</p></div><div className="empty-panel"><div className="empty-symbol">▤</div><h2>Vos documents, au même endroit.</h2><p>La gestion documentaire sera activée avec le stockage sécurisé. Aucun fichier n'est envoyé ni conservé dans cette démonstration.</p><span className="coming-label">FONCTIONNALITÉ À CONSTRUIRE</span></div></>}
+{view==="indicateurs"&&<><div className="page-heading"><p className="eyebrow">PILOTAGE DE L'ACTIVITÉ</p><h1>Mes indicateurs</h1><p className="lead">Des repères simples pour prendre du recul et décider avec méthode.</p></div><div className="metric-grid indicator-grid"><article className="metric-card"><span className="metric-label">Chiffre d'affaires</span><strong>—</strong><span className="metric-foot">Aucune donnée connectée</span></article><article className="metric-card"><span className="metric-label">Trésorerie</span><strong>—</strong><span className="metric-foot">Aucune donnée connectée</span></article><article className="metric-card"><span className="metric-label">Devis en attente</span><strong>—</strong><span className="metric-foot">Aucune donnée connectée</span></article></div><div className="empty-panel compact-empty"><h2>Vos chiffres ne sont pas encore connectés.</h2><p>Les indicateurs seront construits à partir des informations que vous choisirez de partager, avec votre accord.</p></div></>}
+{view==="profil"&&<><div className="page-heading"><p className="eyebrow">PARAMÈTRES PERSONNELS</p><h1>Mon espace</h1><p className="lead">Les informations et préférences liées à votre compte MILMAT.</p></div><div className="profile-panel"><span className="large-avatar">A</span><div><p className="eyebrow">PROFIL DE DÉMONSTRATION</p><h2>Compte artisan</h2><p>Aucun compte réel n'est connecté. L'authentification et la gestion des autorisations seront ajoutées dans une prochaine étape.</p><span className="coming-label">AUTHENTIFICATION À CONSTRUIRE</span></div></div></>}
+</div><footer className="workspace-footer"><span>MILMAT Formation & Conseil</span><span>Prototype local · Données fictives · Version 0.2.0</span></footer></section></main>;
 }
