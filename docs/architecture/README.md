@@ -28,6 +28,10 @@ Ce dossier distingue les décisions actées, les recommandations d'architecture 
 
 L'audit antérieur décrit un site vitrine statique HTML/CSS/JavaScript, une page Particuliers et une page Contact. Un chantier distinct de moteur d'audit des contraventions existe sur une branche dédiée, avec TypeScript, Node.js, Vitest et workflow GitHub Actions. Ces deux ensembles ne doivent pas être fusionnés sans adaptation et tests.
 
+## Exigence de localisation
+
+La localisation des données et traitements dans l'Union européenne est une exigence acceptée. Voir [ADR-001 — Localisation des données dans l'Union européenne](ADR-001-EU-DATA-RESIDENCY.md). Cette exigence couvre l'application, les bases, documents, sauvegardes, journaux, traitements et fournisseurs d'IA, sous réserve de vérification technique et contractuelle de chaque service.
+
 ## Gouvernance des décisions
 
 Toute décision qui engage le socle (framework, hébergement, base, fournisseur IA, authentification, stockage documentaire) devra être enregistrée dans un ADR daté, avec alternatives, conséquences, coût, risques et stratégie de sortie.
