@@ -31,7 +31,7 @@ npm run build
 - Next.js App Router
 - TypeScript strict
 - Interface d'accueil de démonstration
-- Aucun compte utilisateur ni authentification
+- Authentification locale Better Auth en cours d'intégration (voir prisma/AUTHENTICATION.md)\n- Comptes créés par un administrateur MILMAT ; inscription publique désactivée
 - Aucune base de données connectée
 - Aucune donnée client réelle
 
