@@ -1,6 +1,7 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
+import { SignOutButton } from "@/components/sign-out-button";
 
 export default async function PrivateWorkspacePage() {
   const session = await auth.api.getSession({
@@ -15,9 +16,7 @@ export default async function PrivateWorkspacePage() {
     <main className="private-page">
       <header className="private-header">
         <a className="auth-brand" href="/">MILMAT <span>OS</span></a>
-        <form action="/api/auth/sign-out" method="post">
-          <button className="text-button" type="submit">Déconnexion</button>
-        </form>
+        <SignOutButton />
       </header>
       <section className="private-welcome">
         <p className="auth-eyebrow">ESPACE SÉCURISÉ</p>
