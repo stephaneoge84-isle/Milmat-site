@@ -82,3 +82,31 @@
 @media (max-width: 520px) {
   .auth-card { padding: 30px 23px; }
 }
+
+
+.admin-nav{display:flex;gap:22px;align-items:center;color:#647789;font-size:14px}
+.admin-nav a{color:#24435d;text-decoration:none;font-weight:600}
+.admin-welcome{max-width:1120px}
+.admin-welcome h1{font-size:clamp(38px,5vw,58px)}
+.user-admin{display:grid;gap:24px;margin-top:38px}
+.user-admin-panel{background:#fff;border:1px solid #dce5eb;border-radius:18px;padding:28px}
+.user-admin-heading{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:24px}
+.user-admin-heading h2{margin:0;color:#263f54;font-size:25px}
+.user-create-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.user-create-form label{display:grid;gap:8px;color:#344d62;font-weight:600;font-size:14px}
+.user-create-form input{width:100%;box-sizing:border-box;border:1px solid #cbd7df;border-radius:9px;padding:13px 14px;font:inherit;color:#263f54;background:#fff}
+.user-create-form label:nth-child(3){grid-column:1/-1}
+.user-create-form small{font-weight:400;color:#718293}
+.user-role-note{grid-column:1/-1;background:#f2f6f8;border-radius:9px;padding:14px;color:#52697b;font-size:14px}
+.user-create-form .primary-button{justify-self:start}
+.user-admin-error,.user-admin-success{margin:16px 0 0;padding:12px 14px;border-radius:8px;font-size:14px}
+.user-admin-error{background:#fff0ef;color:#a52e28}
+.user-admin-success{background:#edf8f1;color:#24683d}
+.user-table-wrap{overflow-x:auto}
+.user-table{width:100%;border-collapse:collapse;text-align:left}
+.user-table th,.user-table td{padding:14px 12px;border-bottom:1px solid #e6edf1;color:#40586b;font-size:14px}
+.user-table th{color:#738496;font-size:12px;text-transform:uppercase;letter-spacing:.07em}
+.user-table td strong,.user-table td small{display:block}
+.user-table td small{margin-top:4px;color:#718293}
+.user-admin-footnote{margin:18px 0 0;color:#718293;font-size:13px;line-height:1.6}
+@media(max-width:700px){.user-create-form{grid-template-columns:1fr}.user-create-form label:nth-child(3),.user-role-note{grid-column:auto}.user-admin-panel{padding:20px}.admin-nav{gap:12px}}
