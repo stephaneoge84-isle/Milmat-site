@@ -16,7 +16,7 @@ export default async function PrivateWorkspacePage() {
     <main className="private-page">
       <header className="private-header">
         <a className="auth-brand" href="/">MILMAT <span>OS</span></a>
-        <SignOutButton />
+        <nav className="admin-nav">{session.user.role === "admin" && <a href="/administration/utilisateurs">Administration</a>}<SignOutButton /></nav>
       </header>
       <section className="private-welcome">
         <p className="auth-eyebrow">ESPACE SÉCURISÉ</p>
