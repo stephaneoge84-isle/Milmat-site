@@ -6,11 +6,7 @@ import { ensureIdentityForAuthUser } from "@/lib/identity";
 
 export async function POST(request: Request) {
   const session = await auth.api.getSession({ headers: await headers() });
-
-  if (!session) {
-    return NextResponse.json({ error: "Authentification requise." }, { status: 401 });
-  }
-
+  if (!session) return NextResponse.json({ error: "Authentification requise." }, { status: 401 });
   if (session.user.role !== "admin") {
     return NextResponse.json({ error: "Droits administrateur requis." }, { status: 403 });
   }
@@ -26,7 +22,6 @@ export async function POST(request: Request) {
     typeof body === "object" && body !== null && "authUserId" in body
       ? (body as { authUserId?: unknown }).authUserId
       : null;
-
   if (typeof authUserId !== "string" || authUserId.length < 1 || authUserId.length > 128) {
     return NextResponse.json({ error: "Identifiant de compte invalide." }, { status: 400 });
   }
@@ -35,13 +30,12 @@ export async function POST(request: Request) {
     where: { id: authUserId },
     select: { id: true, name: true, email: true, emailVerified: true },
   });
-
   if (!authUser) {
     return NextResponse.json({ error: "Compte d'authentification introuvable." }, { status: 404 });
   }
 
   try {
-    const identity = await ensureIdentityForAuthUser(authUser);
+    const identity = await ensureIdentityForAuthUser(authUser, session.user.id);
     return NextResponse.json({ identityUserId: identity.id, linked: true });
   } catch (error) {
     console.error("Identity provisioning failed", error);
