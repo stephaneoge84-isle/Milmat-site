@@ -78,11 +78,7 @@ export function UserAdministration() {
           : "Compte d'authentification créé, mais identité métier non provisionnée. Contactez l'administrateur technique."
       );
     } else {
-      setSuccess(
-        identityResult?.created
-          ? "Compte et identité métier créés. L'utilisateur peut maintenant accéder à MILMAT OS après connexion."
-          : "Le compte et son identité métier sont déjà associés."
-      );
+      setSuccess("Compte d'authentification et identité métier associés. L'utilisateur pourra accéder à MILMAT OS après connexion.");
       setName("");
       setEmail("");
       setPassword("");
