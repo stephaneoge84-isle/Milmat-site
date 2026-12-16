@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { headers } from "next/headers";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { ensureIdentityForAuthUser } from "@/lib/identity";
 
 export async function POST(request: Request) {
   const session = await auth.api.getSession({ headers: await headers() });
@@ -39,60 +40,13 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Compte d'authentification introuvable." }, { status: 404 });
   }
 
-  const existingIdentity = await prisma.identityUser.findUnique({
-    where: {
-      authProvider_authSubject: {
-        authProvider: "local",
-        authSubject: authUser.id,
-      },
-    },
-    select: { id: true },
-  });
-
-  if (existingIdentity) {
-    return NextResponse.json({ identityUserId: existingIdentity.id, created: false });
-  }
-
-  const nameParts = authUser.name.trim().split(/\s+/).filter(Boolean);
-  const firstName = nameParts.length > 1 ? nameParts.slice(0, -1).join(" ") : (nameParts[0] ?? null);
-  const lastName = nameParts.length > 1 ? nameParts[nameParts.length - 1] : null;
-
   try {
-    const identity = await prisma.identityUser.create({
-      data: {
-        authProvider: "local",
-        authSubject: authUser.id,
-        email: authUser.email,
-        emailVerified: authUser.emailVerified,
-        status: "active",
-        profile: {
-          create: {
-            firstName,
-            lastName,
-            preferredLanguage: "fr",
-          },
-        },
-      },
-      select: { id: true },
-    });
-
-    return NextResponse.json({ identityUserId: identity.id, created: true }, { status: 201 });
+    const identity = await ensureIdentityForAuthUser(authUser);
+    return NextResponse.json({
+      identityUserId: identity.id,
+      created: identity.createdAt.getTime() === identity.updatedAt.getTime(),
+    }, { status: 200 });
   } catch (error) {
-    // A concurrent provisioning request may have created the unique mapping.
-    const mappedIdentity = await prisma.identityUser.findUnique({
-      where: {
-        authProvider_authSubject: {
-          authProvider: "local",
-          authSubject: authUser.id,
-        },
-      },
-      select: { id: true },
-    });
-
-    if (mappedIdentity) {
-      return NextResponse.json({ identityUserId: mappedIdentity.id, created: false });
-    }
-
     console.error("Identity provisioning failed", error);
     return NextResponse.json({ error: "La création de l'identité métier a échoué." }, { status: 500 });
   }
