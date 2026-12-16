@@ -1,18 +1,12 @@
 generator client {
   provider = "prisma-client-js"
+  previewFeatures = ["multiSchema"]
 }
 
 datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
-}
-
-enum MembershipRole {
-  OWNER
-  ADMIN
-  TRAINER
-  ADVISOR
-  MEMBER
+  schemas  = ["public", "identity"]
 }
 
 enum CaseStatus {
@@ -21,162 +15,269 @@ enum CaseStatus {
   WAITING
   CLOSED
   ARCHIVED
+
+  @@schema("public")
 }
 
 enum ParticipantRole {
   OWNER
   CONTRIBUTOR
   VIEWER
+
+  @@schema("public")
 }
 
 enum DocumentStatus {
   ACTIVE
   ARCHIVED
   DELETED
+
+  @@schema("public")
 }
 
-model User {
-  id              String          @id @default(cuid())
-  authSubject     String?         @unique
-  email           String?         @unique
-  displayName     String?
-  locale          String          @default("fr-FR")
-  createdAt       DateTime        @default(now())
-  updatedAt       DateTime        @updatedAt
-  memberships     Membership[]
-  createdCases    Case[]          @relation("CaseCreator")
-  participations  CaseParticipant[]
-  uploadedDocs    Document[]      @relation("DocumentUploader")
-  auditEvents     AuditEvent[]
-  consents        Consent[]
+// Référentiel métier canonique : identity.users.
+// Better Auth reste séparé dans public.auth_users.
+model IdentityUser {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  authProvider  String   @map("auth_provider") @db.Text
+  authSubject   String   @map("auth_subject") @db.Text
+  email         String   @db.Text
+  emailVerified Boolean  @map("email_verified")
+  status        String   @db.Text
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime @default(now()) @map("updated_at") @db.Timestamptz(6)
+
+  profile       Profile?
+  memberships   Membership[]
+  createdCases  Case[]             @relation("CaseCreator")
+  participations CaseParticipant[]
+  uploadedDocs  Document[]         @relation("DocumentUploader")
+  auditEvents   AuditEvent[]
+  consents      Consent[]
+
+  @@unique([authProvider, authSubject])
+  @@index([email])
+  @@map("users")
+  @@schema("identity")
+}
+
+model Profile {
+  userId            String   @id @map("user_id") @db.Uuid
+  firstName         String?  @map("first_name") @db.Text
+  lastName          String?  @map("last_name") @db.Text
+  phone             String?  @db.Text
+  preferredLanguage String   @default("fr") @map("preferred_language") @db.Text
+  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime @default(now()) @map("updated_at") @db.Timestamptz(6)
+
+  user IdentityUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("profiles")
+  @@schema("identity")
 }
 
 model Organization {
-  id          String       @id @default(cuid())
-  name        String
-  slug        String       @unique
-  createdAt   DateTime     @default(now())
-  updatedAt   DateTime     @updatedAt
+  id               String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name             String   @db.Text
+  organizationType String   @map("organization_type") @db.Text
+  legalIdentifier  String?  @map("legal_identifier") @db.Text
+  status           String   @default("active") @db.Text
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime @default(now()) @map("updated_at") @db.Timestamptz(6)
+
   memberships Membership[]
   cases       Case[]
   documents   Document[]
   auditEvents AuditEvent[]
   consents    Consent[]
+
+  @@map("organizations")
+  @@schema("identity")
 }
 
 model Membership {
-  id             String         @id @default(cuid())
-  userId         String
-  organizationId String
-  role           MembershipRole @default(MEMBER)
-  createdAt      DateTime       @default(now())
-  updatedAt      DateTime       @updatedAt
-  user           User           @relation(fields: [userId], references: [id], onDelete: Cascade)
-  organization   Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId         String   @map("user_id") @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  status         String   @default("active") @db.Text
+  joinedAt       DateTime? @map("joined_at") @db.Timestamptz(6)
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user         IdentityUser               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  organization Organization              @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  roles        MembershipRoleAssignment[]
 
   @@unique([userId, organizationId])
-  @@index([organizationId, role])
+  @@index([organizationId, status])
+  @@map("memberships")
+  @@schema("identity")
 }
 
+model Role {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  code        String   @unique @db.Text
+  label       String   @db.Text
+  description String?  @db.Text
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  memberships MembershipRoleAssignment[]
+  permissions RolePermission[]
+
+  @@map("roles")
+  @@schema("identity")
+}
+
+model Permission {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  code        String   @unique @db.Text
+  description String?  @db.Text
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  roles RolePermission[]
+
+  @@map("permissions")
+  @@schema("identity")
+}
+
+model MembershipRoleAssignment {
+  membershipId String   @map("membership_id") @db.Uuid
+  roleId       String   @map("role_id") @db.Uuid
+  assignedAt   DateTime @default(now()) @map("assigned_at") @db.Timestamptz(6)
+
+  membership Membership @relation(fields: [membershipId], references: [id], onDelete: Cascade)
+  role       Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@id([membershipId, roleId])
+  @@index([roleId])
+  @@map("membership_roles")
+  @@schema("identity")
+}
+
+model RolePermission {
+  roleId       String @map("role_id") @db.Uuid
+  permissionId String @map("permission_id") @db.Uuid
+
+  role       Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@id([roleId, permissionId])
+  @@index([permissionId])
+  @@map("role_permissions")
+  @@schema("identity")
+}
+
+// Modèles métier planifiés : ils ne correspondent pas encore à des tables
+// confirmées dans la base milmat_os. Ils seront créés par une migration
+// ultérieure, après validation du modèle métier et des règles RLS.
 model Case {
-  id             String          @id @default(cuid())
-  organizationId String
-  createdById    String
-  title          String
-  description    String?
-  status         CaseStatus      @default(OPEN)
-  createdAt      DateTime        @default(now())
-  updatedAt      DateTime        @updatedAt
-  organization   Organization    @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  createdBy      User            @relation("CaseCreator", fields: [createdById], references: [id], onDelete: Restrict)
-  participants   CaseParticipant[]
-  documents      Document[]
+  id             String     @id @default(uuid()) @db.Uuid
+  organizationId String     @map("organization_id") @db.Uuid
+  createdById    String     @map("created_by_id") @db.Uuid
+  title          String     @db.Text
+  description    String?    @db.Text
+  status         CaseStatus @default(OPEN)
+  createdAt      DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime   @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  organization Organization     @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  createdBy    IdentityUser     @relation("CaseCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  participants CaseParticipant[]
+  documents    Document[]
 
   @@index([organizationId, status, updatedAt])
   @@index([createdById])
+  @@schema("public")
 }
 
 model CaseParticipant {
-  id        String          @id @default(cuid())
-  caseId    String
-  userId    String
+  id        String          @id @default(uuid()) @db.Uuid
+  caseId    String          @map("case_id") @db.Uuid
+  userId    String          @map("user_id") @db.Uuid
   role      ParticipantRole @default(VIEWER)
-  createdAt DateTime        @default(now())
-  case      Case            @relation(fields: [caseId], references: [id], onDelete: Cascade)
-  user      User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  case Case         @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  user IdentityUser @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([caseId, userId])
   @@index([userId, role])
+  @@schema("public")
 }
 
 model Document {
-  id             String         @id @default(cuid())
-  organizationId String
-  caseId         String?
-  uploadedById   String
-  title          String
-  mediaType      String?
+  id             String         @id @default(uuid()) @db.Uuid
+  organizationId String         @map("organization_id") @db.Uuid
+  caseId         String?        @map("case_id") @db.Uuid
+  uploadedById   String         @map("uploaded_by_id") @db.Uuid
+  title          String         @db.Text
+  mediaType      String?        @map("media_type") @db.Text
   status         DocumentStatus @default(ACTIVE)
-  createdAt      DateTime       @default(now())
-  updatedAt      DateTime       @updatedAt
-  organization   Organization   @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  case           Case?          @relation(fields: [caseId], references: [id], onDelete: SetNull)
-  uploadedBy     User           @relation("DocumentUploader", fields: [uploadedById], references: [id], onDelete: Restrict)
-  versions       DocumentVersion[]
+  createdAt      DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime       @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  organization Organization     @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  case         Case?            @relation(fields: [caseId], references: [id], onDelete: SetNull)
+  uploadedBy   IdentityUser     @relation("DocumentUploader", fields: [uploadedById], references: [id], onDelete: Restrict)
+  versions     DocumentVersion[]
 
   @@index([organizationId, status, updatedAt])
   @@index([caseId])
+  @@schema("public")
 }
 
 model DocumentVersion {
-  id           String   @id @default(cuid())
-  documentId   String
-  version      Int
-  storageKey   String   @unique
-  checksum     String?
-  sizeBytes    BigInt?
-  createdAt    DateTime @default(now())
-  document     Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  id         String   @id @default(uuid()) @db.Uuid
+  documentId String   @map("document_id") @db.Uuid
+  version    Int
+  storageKey String   @unique @map("storage_key") @db.Text
+  checksum   String?  @db.Text
+  sizeBytes  BigInt?  @map("size_bytes")
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  document Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
 
   @@unique([documentId, version])
   @@index([createdAt])
+  @@schema("public")
 }
 
 model Consent {
-  id             String       @id @default(cuid())
-  userId         String
-  organizationId String?
-  purpose        String
-  policyVersion  String
-  grantedAt      DateTime     @default(now())
-  revokedAt      DateTime?
-  user           User         @relation(fields: [userId], references: [id], onDelete: Restrict)
-  organization   Organization? @relation(fields: [organizationId], references: [id], onDelete: SetNull)
+  id             String    @id @default(uuid()) @db.Uuid
+  userId         String    @map("user_id") @db.Uuid
+  organizationId String?   @map("organization_id") @db.Uuid
+  purpose        String    @db.Text
+  policyVersion  String    @map("policy_version") @db.Text
+  grantedAt      DateTime  @default(now()) @map("granted_at") @db.Timestamptz(6)
+  revokedAt      DateTime? @map("revoked_at") @db.Timestamptz(6)
+
+  user         IdentityUser  @relation(fields: [userId], references: [id], onDelete: Restrict)
+  organization Organization? @relation(fields: [organizationId], references: [id], onDelete: SetNull)
 
   @@index([userId, purpose, grantedAt])
   @@index([organizationId, purpose])
+  @@schema("public")
 }
 
 model AuditEvent {
-  id             String        @id @default(cuid())
-  organizationId String?
-  actorId        String?
-  action         String
-  resourceType   String
-  resourceId     String?
+  id             String   @id @default(uuid()) @db.Uuid
+  organizationId String?  @map("organization_id") @db.Uuid
+  actorId        String?  @map("actor_id") @db.Uuid
+  action         String   @db.Text
+  resourceType   String   @map("resource_type") @db.Text
+  resourceId     String?  @map("resource_id") @db.Text
   metadata       Json?
-  createdAt      DateTime      @default(now())
-  organization   Organization? @relation(fields: [organizationId], references: [id], onDelete: SetNull)
-  actor          User?         @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  organization Organization? @relation(fields: [organizationId], references: [id], onDelete: SetNull)
+  actor        IdentityUser? @relation(fields: [actorId], references: [id], onDelete: SetNull)
 
   @@index([organizationId, createdAt])
   @@index([actorId, createdAt])
   @@index([resourceType, resourceId])
+  @@schema("public")
 }
 
-
-// Better Auth — tables techniques séparées des tables métier User/Organization.
-// Les noms physiques préfixés évitent toute collision avec le modèle métier existant.
+// Better Auth — stockage d'authentification distinct du référentiel métier.
 model AuthUser {
   id            String        @id
   name          String
@@ -193,6 +294,7 @@ model AuthUser {
   accounts      AuthAccount[]
 
   @@map("auth_users")
+  @@schema("public")
 }
 
 model AuthSession {
@@ -209,6 +311,7 @@ model AuthSession {
 
   @@index([userId])
   @@map("auth_sessions")
+  @@schema("public")
 }
 
 model AuthAccount {
@@ -229,6 +332,7 @@ model AuthAccount {
 
   @@index([userId])
   @@map("auth_accounts")
+  @@schema("public")
 }
 
 model AuthVerification {
@@ -241,4 +345,5 @@ model AuthVerification {
 
   @@index([identifier])
   @@map("auth_verifications")
+  @@schema("public")
 }
