@@ -52,13 +52,43 @@ export function UserAdministration() {
 
     if (result.error) {
       setError(result.error.message || "La création du compte a échoué.");
+      setCreating(false);
+      return;
+    }
+
+    const createdUser = result.data?.user;
+    if (!createdUser?.id) {
+      setError("Le compte d'authentification a été créé, mais son identifiant n'a pas été retourné. Vérifiez le compte avant toute nouvelle tentative.");
+      setCreating(false);
+      await loadUsers();
+      return;
+    }
+
+    const identityResponse = await fetch("/api/administration/identites", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ authUserId: createdUser.id }),
+    });
+
+    const identityResult = await identityResponse.json().catch(() => null);
+    if (!identityResponse.ok) {
+      setError(
+        typeof identityResult?.error === "string"
+          ? `Compte d'authentification créé, mais identité métier non provisionnée : ${identityResult.error}`
+          : "Compte d'authentification créé, mais identité métier non provisionnée. Contactez l'administrateur technique."
+      );
     } else {
-      setSuccess("Le compte a été créé. L'utilisateur peut maintenant se connecter.");
+      setSuccess(
+        identityResult?.created
+          ? "Compte et identité métier créés. L'utilisateur peut maintenant accéder à MILMAT OS après connexion."
+          : "Le compte et son identité métier sont déjà associés."
+      );
       setName("");
       setEmail("");
       setPassword("");
-      await loadUsers();
     }
+
+    await loadUsers();
     setCreating(false);
   }
 
@@ -94,7 +124,7 @@ export function UserAdministration() {
             </tr>)}</tbody>
           </table></div>
         )}
-        <p className="user-admin-footnote">Cette première version permet la création et la consultation des comptes. La modification des rôles et la suspension seront ajoutées après validation des règles de sécurité.</p>
+        <p className="user-admin-footnote">La création d'un compte provisionne également son identité métier MILMAT OS. La gestion des rôles organisationnels sera effectuée dans les modules d'administration des organisations.</p>
       </section>
     </div>
   );
