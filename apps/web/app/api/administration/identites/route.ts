@@ -4,7 +4,7 @@ import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { ensureIdentityForAuthUser } from "@/lib/identity";
 
-export async function POST() {
+export async function POST(request: Request) {
   const session = await auth.api.getSession({ headers: await headers() });
 
   if (!session) {
@@ -15,13 +15,19 @@ export async function POST() {
     return NextResponse.json({ error: "Droits administrateur requis." }, { status: 403 });
   }
 
-  // The target account is read from the authenticated admin's request only
-  // after verifying that it exists in Better Auth. The ID is never treated
-  // as proof of identity; the verified database row supplies the mapping.
-  const request = await headers();
-  const authUserId = request.get("x-milmat-auth-user-id");
+  let body: unknown;
+  try {
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ error: "Corps de requête invalide." }, { status: 400 });
+  }
 
-  if (!authUserId || authUserId.length > 128) {
+  const authUserId =
+    typeof body === "object" && body !== null && "authUserId" in body
+      ? (body as { authUserId?: unknown }).authUserId
+      : null;
+
+  if (typeof authUserId !== "string" || authUserId.length < 1 || authUserId.length > 128) {
     return NextResponse.json({ error: "Identifiant de compte invalide." }, { status: 400 });
   }
 
