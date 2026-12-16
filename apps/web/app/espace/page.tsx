@@ -1,7 +1,7 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
-import { ensureIdentityForAuthUser } from "@/lib/identity";
+import { getIdentityForAuthUser } from "@/lib/identity";
 import { SignOutButton } from "@/components/sign-out-button";
 
 export default async function PrivateWorkspacePage() {
@@ -13,12 +13,22 @@ export default async function PrivateWorkspacePage() {
     redirect("/connexion");
   }
 
-  const identity = await ensureIdentityForAuthUser({
-    id: session.user.id,
-    name: session.user.name,
-    email: session.user.email,
-    emailVerified: session.user.emailVerified,
-  });
+  // Authentication alone does not grant a business identity.
+  // Provisioning is performed only by the controlled admin workflow.
+  const identity = await getIdentityForAuthUser(session.user.id);
+
+  if (!identity) {
+    return (
+      <main className="private-page">
+        <section className="private-welcome">
+          <p className="auth-eyebrow">ACTIVATION REQUISE</p>
+          <h1>Votre compte n'est pas encore activé.</h1>
+          <p>Votre connexion est valide, mais aucune identité métier MILMAT ne lui est associée. Contactez l'administrateur.</p>
+          <SignOutButton />
+        </section>
+      </main>
+    );
+  }
 
   if (identity.status !== "active") {
     return (
