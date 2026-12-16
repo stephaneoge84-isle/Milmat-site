@@ -1,0 +1,46 @@
+name: MILMAT OS validation
+
+on:
+  push:
+    branches:
+      - feature/milmat-os-foundation
+    paths:
+      - "apps/web/**"
+      - ".github/workflows/milmat-os-validation.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/web
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/web/package.json
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Validate Prisma schema
+        run: npx prisma validate
+        env:
+          DATABASE_URL: postgresql://milmat_app:validation-only@localhost:5432/milmat_os
+
+      - name: Generate Prisma Client
+        run: npx prisma generate
+        env:
+          DATABASE_URL: postgresql://milmat_app:validation-only@localhost:5432/milmat_os
+
+      - name: TypeScript typecheck
+        run: npm run typecheck
