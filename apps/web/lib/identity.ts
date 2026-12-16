@@ -22,8 +22,8 @@ function splitDisplayName(value: string) {
 }
 
 /**
- * Must only be called server-side with the user object from a verified
- * Better Auth session or a server-verified Better Auth admin operation.
+ * Provisioning is restricted to controlled server-side onboarding flows.
+ * Never call this merely because a user has authenticated.
  */
 export async function ensureIdentityForAuthUser(authUser: AuthenticatedAuthUser) {
   const { firstName, lastName } = splitDisplayName(authUser.name);
@@ -59,9 +59,89 @@ export async function ensureIdentityForAuthUser(authUser: AuthenticatedAuthUser)
         where: { status: "active" },
         include: {
           organization: true,
-          roles: { include: { role: true } },
+          roles: {
+            include: {
+              role: {
+                include: {
+                  permissions: { include: { permission: true } },
+                },
+              },
+            },
+          },
         },
       },
     },
   });
+}
+
+/**
+ * Read-only identity resolution for an already authenticated session.
+ * A missing mapping is not silently created here.
+ */
+export async function getIdentityForAuthUser(authUserId: string) {
+  return prisma.identityUser.findUnique({
+    where: {
+      authProvider_authSubject: {
+        authProvider: "local",
+        authSubject: authUserId,
+      },
+    },
+    include: {
+      profile: true,
+      memberships: {
+        where: { status: "active" },
+        include: {
+          organization: true,
+          roles: {
+            include: {
+              role: {
+                include: {
+                  permissions: { include: { permission: true } },
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+  });
+}
+
+/**
+ * Permission check scoped to one active membership.
+ * No global role or client-provided permission is trusted.
+ */
+export async function membershipHasPermission(
+  identityUserId: string,
+  organizationId: string,
+  permissionCode: string,
+) {
+  const membership = await prisma.membership.findFirst({
+    where: {
+      userId: identityUserId,
+      organizationId,
+      status: "active",
+    },
+    select: {
+      roles: {
+        select: {
+          role: {
+            select: {
+              permissions: {
+                select: { permission: { select: { code: true } } },
+              },
+            },
+          },
+        },
+      },
+    },
+  });
+
+  if (!membership) return false;
+
+  return membership.roles.some((assignment) =>
+    assignment.role.permissions.some(
+      (entry) => entry.permission.code === permissionCode,
+    ),
+  );
 }
