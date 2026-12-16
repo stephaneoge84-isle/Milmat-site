@@ -93,6 +93,23 @@ BEGIN
 END
 $test_a$;
 
+-- A normal authenticated user must not be able to provision another identity.
+DO $test_denied_insert$
+BEGIN
+  BEGIN
+    INSERT INTO identity.users
+      (id, auth_provider, auth_subject, email, email_verified, status)
+    VALUES
+      ('10000000-0000-4000-8000-000000000004', 'local', 'test-auth-forbidden',
+       'rls-forbidden@example.invalid', true, 'active');
+    RAISE EXCEPTION 'FAIL: non-admin user unexpectedly inserted an identity';
+  EXCEPTION
+    WHEN insufficient_privilege THEN
+      NULL; -- Expected RLS rejection.
+  END;
+END
+$test_denied_insert$;
+
 -- Admin context can see both users and provision a third identity/profile.
 SELECT set_config('app.is_admin', 'true', true);
 
