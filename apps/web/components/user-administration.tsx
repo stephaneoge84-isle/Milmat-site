@@ -52,8 +52,8 @@ export function UserAdministration() {
   }, []);
 
   useEffect(() => {
-    void loadUsers();
-  }, [loadUsers]);
+  void Promise.resolve().then(() => loadUsers());
+}, [loadUsers]);
 
   async function createUser(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
