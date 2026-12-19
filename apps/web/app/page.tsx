@@ -1,18 +1,17 @@
-import Link from "next/link";
 "use client";
-import { FormEvent, useState } from "react";
-import { qualifyRequest, type QualificationResult } from "../lib/qualification/engine";
+import Link from "next/link";
+import { FormEvent, useState } from "react";import { qualifyRequest, type QualificationResult } from "../lib/qualification/engine";
 type View = "dashboard" | "accompagnement" | "documents" | "indicateurs" | "profil";
 type NeedCategory = "Trésorerie et gestion" | "Développement commercial" | "Organisation" | "Ressources humaines" | "Autre";
 type CaseItem = { id: number; title: string; detail: string; category: NeedCategory; status: string; date: string };
 const nav: {id:View;label:string;mark:string}[] = [
-{id:"dashboard",label:"Vue d&apos;ensemble",mark:"⌂"},{id:"accompagnement",label:"Accompagnement",mark:"↗"},{id:"documents",label:"Mes documents",mark:"▤"},{id:"indicateurs",label:"Indicateurs",mark:"▥"},{id:"profil",label:"Mon espace",mark:"○"}];
+{id:"dashboard",label:"Vue d'ensemble",mark:"⌂"},{id:"accompagnement",label:"Accompagnement",mark:"↗"},{id:"documents",label:"Mes documents",mark:"▤"},{id:"indicateurs",label:"Indicateurs",mark:"▥"},{id:"profil",label:"Mon espace",mark:"○"}];
 const initial:CaseItem[]=[
 {id:1,title:"Organisation de la trésorerie",detail:"Faire le point sur les entrées et sorties de trésorerie.",category:"Trésorerie et gestion",status:"En cours",date:"Mis à jour récemment"},
 {id:2,title:"Développement commercial",detail:"Structurer le suivi des devis et des relances clients.",category:"Développement commercial",status:"À préparer",date:"À planifier"}];
 export default function Home(){
 const [view,setView]=useState<View>("dashboard"),[cases,setCases]=useState<CaseItem[]>(initial),[showForm,setShowForm]=useState(false),[title,setTitle]=useState(""),[detail,setDetail]=useState(""),[category,setCategory]=useState<NeedCategory>("Autre"),[notice,setNotice]=useState(""),[qualification,setQualification]=useState<QualificationResult|null>(null),[answers,setAnswers]=useState<Record<string,string>>({});
-function createCase(e:FormEvent<HTMLFormElement>){e.preventDefault();if(!title.trim())return;const result=qualifyRequest({category,title,description:detail});setQualification(result);setAnswers({});setCases(v=>[{id:Date.now(),title:title.trim(),detail:detail.trim()||"Besoin à préciser lors du premier échange.",category,status:"À qualifier",date:"Créé à l&apos;instant"},...v]);setShowForm(false);setView("accompagnement");setNotice("Votre demande a été structurée. Répondez aux questions pour préparer le premier échange avec MILMAT.");}
+function createCase(e:FormEvent<HTMLFormElement>){e.preventDefault();if(!title.trim())return;const result=qualifyRequest({category,title,description:detail});setQualification(result);setAnswers({});setCases(v=>[{id:Date.now(),title:title.trim(),detail:detail.trim()||"Besoin à préciser lors du premier échange.",category,status:"À qualifier",date:"Créé à l'instant"},...v]);setShowForm(false);setView("accompagnement");setNotice("Votre demande a été structurée. Répondez aux questions pour préparer le premier échange avec MILMAT.");}
 const active=nav.find(x=>x.id===view)?.label??"Vue d&apos;ensemble";
 return <main className="workspace"><aside className="sidebar"><Link className="brand" href="/"><span className="brand-mark">M</span><span>MILMAT <small>OS</small></span></Link><div className="workspace-label">ESPACE ARTISAN</div><nav className="side-nav" aria-label="Navigation principale">{nav.map(x=><button key={x.id} className={view===x.id?"nav-item active":"nav-item"} onClick={()=>{setView(x.id);setNotice("");}}><span className="nav-mark">{x.mark}</span>{x.label}</button>)}</nav><div className="sidebar-bottom"><span className="demo-indicator"><i/>Mode démonstration</span><span className="sidebar-foot">MILMAT Formation & Conseil</span></div></aside>
 <section className="main-panel"><header className="workspace-topbar"><div className="breadcrumb">MILMAT OS <span>/</span> {active}</div><div className="profile-chip"><span className="avatar">A</span><span>Compte artisan<small>Profil de démonstration</small></span></div></header>
