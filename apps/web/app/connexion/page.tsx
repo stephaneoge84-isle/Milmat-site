@@ -1,5 +1,5 @@
 "use client";
-
+import Link from "next/link";
 import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
@@ -34,7 +34,7 @@ export default function SignInPage() {
   return (
     <main className="auth-page">
       <section className="auth-card" aria-labelledby="signin-title">
-        <a className="auth-brand" href="/">MILMAT <span>OS</span></a>
+        <Link className="auth-brand" href="/">MILMAT <span>OS</span></Link>
         <p className="auth-eyebrow">ESPACE SÉCURISÉ</p>
         <h1 id="signin-title">Connexion</h1>
         <p className="auth-intro">Accédez à votre environnement de travail MILMAT.</p>
@@ -62,7 +62,7 @@ export default function SignInPage() {
             {pending ? "Connexion…" : "Se connecter"}
           </button>
         </form>
-        <p className="auth-help">Les comptes sont créés et gérés par MILMAT. Aucune inscription publique n'est ouverte.</p>
+        <p className="auth-help">Les comptes sont créés et gérés par MILMAT. Aucune inscription publique n&apos;est ouverte.</p>
       </section>
     </main>
   );
