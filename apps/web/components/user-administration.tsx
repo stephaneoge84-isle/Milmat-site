@@ -155,7 +155,7 @@ const loadUsers = useCallback(async () => {
               maxLength={128}
             />
             <small>
-              12 caractères minimum. Transmettez-le à l'utilisateur par un canal sécurisé.
+              12 caractères minimum. Transmettez-le à l&apos;utilisateur par un canal sécurisé.
             </small>
           </label>
 
@@ -226,7 +226,7 @@ const loadUsers = useCallback(async () => {
         )}
 
         <p className="user-admin-footnote">
-          La création d&apos;un compte provisionne également son identité métier MILMAT OS. La gestion des rôles organisationnels sera effectuée dans les modules d'administration des organisations.
+          La création d&apos;un compte provisionne également son identité métier MILMAT OS. La gestion des rôles organisationnels sera effectuée dans les modules d&apos;administration des organisations.
         </p>
       </section>
     </div>
