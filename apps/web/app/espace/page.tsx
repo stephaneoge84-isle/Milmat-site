@@ -23,7 +23,7 @@ export default async function PrivateWorkspacePage() {
       <main className="private-page">
         <section className="private-welcome">
           <p className="auth-eyebrow">ACTIVATION REQUISE</p>
-          <h1>Votre compte n'est pas encore activé.</h1>
+          <h1>Votre compte n&apos;est pas encore activé.</h1>
           <p>Votre connexion est valide, mais aucune identité métier MILMAT ne lui est associée. Contactez l&apos;administrateur.</p>
           <SignOutButton />
         </section>
