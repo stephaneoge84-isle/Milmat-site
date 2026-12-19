@@ -24,32 +24,27 @@ export function UserAdministration() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
-  const loadUsers = useCallback(async (showLoading = false) => {
-    if (showLoading) {
-      setLoading(true);
-      setError("");
-    }
+const loadUsers = useCallback(async () => {
+  try {
+    const result = await authClient.admin.listUsers({
+      query: {
+        limit: 100,
+        sortBy: "createdAt",
+        sortDirection: "desc",
+      },
+    });
 
-    try {
-      const result = await authClient.admin.listUsers({
-        query: {
-          limit: 100,
-          sortBy: "createdAt",
-          sortDirection: "desc",
-        },
-      });
-
-      if (result.error) {
-        setError(result.error.message || "Impossible de charger les utilisateurs.");
-      } else {
-        setUsers((result.data?.users ?? []) as ManagedUser[]);
-      }
-    } catch {
-      setError("Une erreur est survenue lors du chargement des utilisateurs.");
-    } finally {
-      setLoading(false);
+    if (result.error) {
+      setError(result.error.message || "Impossible de charger les utilisateurs.");
+    } else {
+      setUsers((result.data?.users ?? []) as ManagedUser[]);
     }
-  }, []);
+  } catch {
+    setError("Une erreur est survenue lors du chargement des utilisateurs.");
+  } finally {
+    setLoading(false);
+  }
+}, []);
 
   useEffect(() => {
   void Promise.resolve().then(() => loadUsers());
@@ -187,7 +182,11 @@ export function UserAdministration() {
           <button
             className="text-button"
             type="button"
-            onClick={() => void loadUsers(true)}
+            onClick={() => {
+  setLoading(true);
+  setError("");
+  void loadUsers();
+}}
             disabled={loading}
           >
             Actualiser
@@ -227,7 +226,7 @@ export function UserAdministration() {
         )}
 
         <p className="user-admin-footnote">
-          La création d'un compte provisionne également son identité métier MILMAT OS. La gestion des rôles organisationnels sera effectuée dans les modules d'administration des organisations.
+          La création d&apos;un compte provisionne également son identité métier MILMAT OS. La gestion des rôles organisationnels sera effectuée dans les modules d'administration des organisations.
         </p>
       </section>
     </div>
