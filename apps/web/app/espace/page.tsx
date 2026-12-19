@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
@@ -23,7 +24,7 @@ export default async function PrivateWorkspacePage() {
         <section className="private-welcome">
           <p className="auth-eyebrow">ACTIVATION REQUISE</p>
           <h1>Votre compte n'est pas encore activé.</h1>
-          <p>Votre connexion est valide, mais aucune identité métier MILMAT ne lui est associée. Contactez l'administrateur.</p>
+          <p>Votre connexion est valide, mais aucune identité métier MILMAT ne lui est associée. Contactez l&apos;administrateur.</p>
           <SignOutButton />
         </section>
       </main>
@@ -36,7 +37,7 @@ export default async function PrivateWorkspacePage() {
         <section className="private-welcome">
           <p className="auth-eyebrow">ACCÈS SUSPENDU</p>
           <h1>Votre accès MILMAT OS est suspendu.</h1>
-          <p>Contactez l'administrateur MILMAT pour obtenir de l'aide.</p>
+          <p>Contactez l&apos;administrateur MILMAT pour obtenir de l'aide.</p>
           <SignOutButton />
         </section>
       </main>
@@ -50,8 +51,13 @@ export default async function PrivateWorkspacePage() {
   return (
     <main className="private-page">
       <header className="private-header">
-        <a className="auth-brand" href="/">MILMAT <span>OS</span></a>
-        <nav className="admin-nav">{session.user.role === "admin" && <a href="/administration/utilisateurs">Administration</a>}<SignOutButton /></nav>
+<Link className="auth-brand" href="/">MILMAT <span>OS</span></Link> 
+<nav className="admin-nav">
+  {session.user.role === "admin" && (
+    <Link href="/administration/utilisateurs">Administration</Link>
+  )}
+  <SignOutButton />
+</nav>
       </header>
       <section className="private-welcome">
         <p className="auth-eyebrow">ESPACE SÉCURISÉ</p>
