@@ -37,7 +37,7 @@ export default async function PrivateWorkspacePage() {
         <section className="private-welcome">
           <p className="auth-eyebrow">ACCÈS SUSPENDU</p>
           <h1>Votre accès MILMAT OS est suspendu.</h1>
-          <p>Contactez l&apos;administrateur MILMAT pour obtenir de l'aide.</p>
+          <p>Contactez l&apos;administrateur MILMAT pour obtenir de l&apos;aide.</p>
           <SignOutButton />
         </section>
       </main>
