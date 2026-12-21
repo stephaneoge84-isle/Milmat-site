@@ -39,23 +39,7 @@ export type QualificationResult = {
   guardrails: string[];
 };
 
-const commonQuestions: QualificationQuestion[] = [
-  {
-    id: "impact",
-    prompt: "Quelles conséquences cette situation a-t-elle concrètement sur votre activité ?",
-    reason: "Évaluer l'impact sans supposer la gravité du problème.",
-  },
-  {
-    id: "timeframe",
-    prompt: "Depuis quand cette situation existe-t-elle et y a-t-il une échéance particulière ?",
-    reason: "Comprendre la durée et les contraintes de temps.",
-  },
-  {
-    id: "expected_outcome",
-    prompt: "Quel résultat souhaiteriez-vous obtenir en priorité ?",
-    reason: "Distinguer le problème exprimé de l'objectif recherché.",
-  },
-];
+
 
 const categoryQuestions: Record<NeedCategory, QualificationQuestion[]> = {
   "Trésorerie et gestion": [
