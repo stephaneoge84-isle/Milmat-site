@@ -69,6 +69,12 @@ export default async function PrivateWorkspacePage() {
             ? `${identity.memberships.length} organisation(s) active(s) associée(s) à votre compte.`
             : "Votre identité est créée. Aucune organisation ne lui est encore associée."}
         </p>
+        {identity.memberships.map(({ organization }) => (
+          <Link key={organization.id} className="case-link" href={`/espace/${organization.id}/dossiers`}>
+            <strong>{organization.name}</strong>
+            <span>Voir les dossiers →</span>
+          </Link>
+        ))}
       </section>
     </main>
   );

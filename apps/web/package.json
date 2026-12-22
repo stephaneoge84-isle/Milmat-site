@@ -9,6 +9,8 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "node --test tests/*.test.ts",
+    "essai:base": "node prisma/essai/creer-base-essai.mjs",
+    "test:base": "node --env-file=.env.local --test tests/base/*.test.mjs",
     "db:generate": "prisma generate",
     "db:validate": "prisma validate"
   },

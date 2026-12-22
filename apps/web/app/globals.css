@@ -110,3 +110,19 @@
 .user-table td small{margin-top:4px;color:#718293}
 .user-admin-footnote{margin:18px 0 0;color:#718293;font-size:13px;line-height:1.6}
 @media(max-width:700px){.user-create-form{grid-template-columns:1fr}.user-create-form label:nth-child(3),.user-role-note{grid-column:auto}.user-admin-panel{padding:20px}.admin-nav{gap:12px}}
+
+/* Dossiers enregistrés en base (espace connecté) */
+.case-space{margin:48px auto}
+.case-space h2{margin:40px 0 6px;color:#263d50;font-size:24px}
+.case-link{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-top:12px;padding:16px 18px;border:1px solid #dce5eb;border-radius:10px;color:#344b5e;text-decoration:none}
+.case-link:hover,.case-link:focus-visible{border-color:#4a7ba7}
+.case-link small{display:block;margin-top:4px;color:#667785}
+.case-form{display:grid;gap:10px}
+.case-form label,.case-answer strong{margin-top:8px;color:#344b5e;font-size:15px;font-weight:650}
+.case-form input,.case-form select,.case-form textarea{width:100%;box-sizing:border-box;padding:12px 13px;border:1px solid #cbd7df;border-radius:8px;background:#fff;color:#263d50;font:inherit}
+.case-form small{color:#667785;font-size:13px}
+.case-form .primary-button{justify-self:start}
+.case-answer{display:grid;gap:8px;margin-top:14px}
+.case-text{margin:0;color:#4d6071;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.case-buttons{display:flex;flex-wrap:wrap;gap:12px;margin-top:18px}
+.secondary-button{padding:12px 16px;border:1px solid #4a7ba7;border-radius:6px;background:#fff;color:#1f3864;font:inherit;font-size:13px;font-weight:650;cursor:pointer}

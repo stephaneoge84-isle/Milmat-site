@@ -175,7 +175,9 @@ model Case {
   createdById    String     @map("created_by_id") @db.Uuid
   title          String     @db.Text
   description    String?    @db.Text
+  category       String     @db.Text
   status         CaseStatus @default(OPEN)
+  qualifiedAt    DateTime?  @map("qualified_at") @db.Timestamptz(6)
   createdAt      DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt      DateTime   @updatedAt @map("updated_at") @db.Timestamptz(6)
 
@@ -183,9 +185,27 @@ model Case {
   createdBy    IdentityUser     @relation("CaseCreator", fields: [createdById], references: [id], onDelete: Restrict)
   participants CaseParticipant[]
   documents    Document[]
+  answers      CaseAnswer[]
 
   @@index([organizationId, status, updatedAt])
   @@index([createdById])
+  @@schema("public")
+}
+
+// Question posée et réponse déclarée. Le texte de la question est conservé :
+// un dossier ancien reste lisible si le moteur de qualification évolue.
+model CaseAnswer {
+  caseId     String   @map("case_id") @db.Uuid
+  questionId String   @map("question_id") @db.Text
+  position   Int
+  question   String   @db.Text
+  reason     String   @db.Text
+  answer     String   @default("") @db.Text
+  updatedAt  DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  case Case @relation(fields: [caseId], references: [id], onDelete: Cascade)
+
+  @@id([caseId, questionId])
   @@schema("public")
 }
 

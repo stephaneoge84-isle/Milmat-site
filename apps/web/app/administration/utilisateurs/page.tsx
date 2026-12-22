@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
@@ -12,9 +13,9 @@ export default async function UserAdministrationPage() {
   return (
     <main className="private-page">
       <header className="private-header">
-        <a className="auth-brand" href="/espace">MILMAT <span>OS</span></a>
+        <Link className="auth-brand" href="/espace">MILMAT <span>OS</span></Link>
         <nav className="admin-nav">
-          <a href="/espace">Mon espace</a>
+          <Link href="/espace">Mon espace</Link>
           <span>Administration</span>
         </nav>
       </header>
