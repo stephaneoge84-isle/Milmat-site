@@ -1,4 +1,4 @@
-# Moteur de qualification MILMAT — v0.1
+# Moteur de qualification MILMAT — v0.2
 
 ## Objectif
 

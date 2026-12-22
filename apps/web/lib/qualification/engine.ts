@@ -1,17 +1,22 @@
 /**
- * MILMAT OS — qualification métier v0.1
+ * MILMAT OS — qualification métier v0.2
  *
  * Moteur déterministe, sans appel à un fournisseur IA ni stockage.
  * Il structure les informations fournies et prépare des questions.
  * Il ne pose aucun diagnostic causal et ne recommande aucune action engageante.
  */
 
-export type NeedCategory =
-  | "Trésorerie et gestion"
-  | "Développement commercial"
-  | "Organisation"
-  | "Ressources humaines"
-  | "Autre";
+export const needCategories = [
+  "Trésorerie et gestion",
+  "Achats et marge",
+  "Développement commercial",
+  "Communication",
+  "Organisation",
+  "Ressources humaines",
+  "Autre",
+] as const;
+
+export type NeedCategory = (typeof needCategories)[number];
 
 export type QualificationInput = {
   category: NeedCategory;
@@ -26,7 +31,7 @@ export type QualificationQuestion = {
 };
 
 export type QualificationResult = {
-  version: "0.1.0";
+  version: "0.2.0";
   status: "NEEDS_CLARIFICATION" | "READY_FOR_HUMAN_REVIEW";
   request: {
     category: NeedCategory;
@@ -59,6 +64,23 @@ const categoryQuestions: Record<NeedCategory, QualificationQuestion[]> = {
       reason: "Obtenir des repères chiffrés si l'artisan peut les communiquer.",
     },
   ],
+  "Achats et marge": [
+    {
+      id: "purchasing_scope",
+      prompt: "Quels achats pèsent le plus aujourd'hui, et auprès de combien de fournisseurs ?",
+      reason: "Repérer les postes à examiner en premier.",
+    },
+    {
+      id: "margin_visibility",
+      prompt: "Connaissez-vous le coût de revient de vos principaux produits ou services ?",
+      reason: "Savoir si la marge peut déjà être mesurée.",
+    },
+    {
+      id: "purchasing_change",
+      prompt: "Avez-vous constaté récemment une hausse de prix, des pertes ou des écarts de stock ?",
+      reason: "Recueillir les évolutions observées sans en présumer la cause.",
+    },
+  ],
   "Développement commercial": [
     {
       id: "sales_stage",
@@ -74,6 +96,23 @@ const categoryQuestions: Record<NeedCategory, QualificationQuestion[]> = {
       id: "sales_goal",
       prompt: "Quel résultat commercial cherchez-vous à atteindre et dans quel délai ?",
       reason: "Préciser l'objectif et son horizon.",
+    },
+  ],
+  Communication: [
+    {
+      id: "communication_audience",
+      prompt: "Qui souhaitez-vous toucher en priorité, et dans quelle zone géographique ?",
+      reason: "Préciser le public avant de parler de supports.",
+    },
+    {
+      id: "communication_channels",
+      prompt: "Quels supports utilisez-vous aujourd'hui : site, réseaux sociaux, affichage, bouche-à-oreille ?",
+      reason: "Partir des pratiques existantes.",
+    },
+    {
+      id: "communication_goal",
+      prompt: "Que doit faire une personne après vous avoir vu : appeler, réserver, venir, demander un devis ?",
+      reason: "Définir un résultat observable.",
     },
   ],
   Organisation: [
@@ -156,7 +195,7 @@ export function qualifyRequest(input: QualificationInput): QualificationResult {
   const questions = questionPool.slice(0, 3);
 
   return {
-    version: "0.1.0",
+    version: "0.2.0",
     status: title && description
       ? "READY_FOR_HUMAN_REVIEW"
       : "NEEDS_CLARIFICATION",
