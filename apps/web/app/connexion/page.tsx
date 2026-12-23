@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
+import { MilmatLogo } from "@/components/milmat-logo";
 import { authClient } from "@/lib/auth-client";
 
 export default function SignInPage() {
@@ -34,8 +35,8 @@ export default function SignInPage() {
   return (
     <main className="auth-page">
       <section className="auth-card" aria-labelledby="signin-title">
-        <Link className="auth-brand" href="/">MILMAT <span>OS</span></Link>
-        <p className="auth-eyebrow">ESPACE SÉCURISÉ</p>
+        <Link className="auth-logo" href="/"><MilmatLogo width={210} /></Link>
+        <p className="auth-eyebrow">MILMAT OS · ESPACE SÉCURISÉ</p>
         <h1 id="signin-title">Connexion</h1>
         <p className="auth-intro">Accédez à votre environnement de travail MILMAT.</p>
         <form className="auth-form" onSubmit={handleSubmit}>

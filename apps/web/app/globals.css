@@ -133,3 +133,7 @@
 @media(max-width:700px){.member-form{grid-template-columns:1fr}}
 .user-admin{grid-template-columns:minmax(0,1fr)}
 .admin-nav{flex-wrap:wrap}
+.milmat-logo{display:block;max-width:100%}
+.auth-logo{display:flex;justify-content:center}
+.brand .milmat-logo{height:auto}
+@media(max-width:640px){.brand .milmat-logo{width:88px}}

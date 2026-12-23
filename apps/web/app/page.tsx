@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { FormEvent, useState } from "react";
+import { MilmatLogo } from "../components/milmat-logo";
 import { needCategories, qualifyRequest, type NeedCategory, type QualificationResult } from "../lib/qualification/engine";
 import { addCase, completeQualification, NO_DETAIL, saveDraftAnswer, type CaseItem } from "../lib/cases/cases";
 import { resetCases, updateCases, useCases, useCasesSaved } from "../lib/cases/browser-store";
@@ -73,7 +74,7 @@ function finishQualification() {
   setNotice("Qualification terminée. Les réponses sont maintenant associées au dossier.");
 }
 const active=nav.find(x=>x.id===view)?.label??"Vue d'ensemble";
-return <main className="workspace"><aside className="sidebar"><Link className="brand" href="/"><span className="brand-mark">M</span><span>MILMAT <small>OS</small></span></Link><div className="workspace-label">ESPACE ARTISAN</div><nav className="side-nav" aria-label="Navigation principale">{nav.map(x=><button key={x.id} className={view===x.id?"nav-item active":"nav-item"} onClick={()=>{setView(x.id);setNotice("");}}><span className="nav-mark">{x.mark}</span>{x.label}</button>)}</nav><div className="sidebar-bottom"><span className="demo-indicator"><i/>Mode démonstration</span><span className="sidebar-foot">MILMAT Formation & Conseil</span></div></aside>
+return <main className="workspace"><aside className="sidebar"><Link className="brand" href="/"><MilmatLogo width={140}/></Link><div className="workspace-label">ESPACE ARTISAN</div><nav className="side-nav" aria-label="Navigation principale">{nav.map(x=><button key={x.id} className={view===x.id?"nav-item active":"nav-item"} onClick={()=>{setView(x.id);setNotice("");}}><span className="nav-mark">{x.mark}</span>{x.label}</button>)}</nav><div className="sidebar-bottom"><span className="demo-indicator"><i/>Mode démonstration</span><span className="sidebar-foot">MILMAT Formation & Conseil</span></div></aside>
 <section className="main-panel"><header className="workspace-topbar"><div className="breadcrumb">MILMAT OS <span>/</span> {active}</div><div className="profile-chip"><span className="avatar">A</span><span>Compte artisan<small>Profil de démonstration</small></span></div></header>
 <div className="content-area">{!casesSaved&&<div className="notice" role="alert">Ce navigateur refuse l’enregistrement : vos dossiers disparaîtront à la fermeture de la page.</div>}{notice&&<div className="notice" role="status">{notice}</div>}
 {view==="dashboard"&&<><div className="welcome-row"><div><p className="eyebrow">VOTRE ESPACE DE TRAVAIL</p><h1>Bonjour, et bienvenue.</h1><p className="lead">Retrouvez ici vos dossiers, vos prochaines actions et les repères utiles au pilotage de votre activité.</p></div><button className="primary-button" onClick={()=>{setView("accompagnement");setShowForm(true);}}>＋ Nouvelle demande</button></div>
