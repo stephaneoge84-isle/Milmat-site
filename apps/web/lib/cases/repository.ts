@@ -16,9 +16,16 @@ async function authorize(organizationId: string, permission: "case:read" | "case
   notFound();
 }
 
+/** Sert à l'affichage ; chaque écriture refait son propre contrôle. */
+async function canWrite(organizationId: string) {
+  return (await requireOrganizationPermission(await headers(), organizationId, "case:write")).ok;
+}
+
 export async function listCases(organizationId: string) {
   const access = await authorize(organizationId, "case:read");
+  const writable = await canWrite(organizationId);
   return withDatabaseContext({ authSubject: access.authUserId }, async (tx) => ({
+    writable,
     organization: await tx.organization.findUniqueOrThrow({
       where: { id: organizationId },
       select: { name: true },
@@ -40,7 +47,8 @@ export async function getCase(organizationId: string, caseId: string) {
       include: { answers: { orderBy: { position: "asc" } } },
     }),
   );
-  return found ?? notFound();
+  if (!found) notFound();
+  return { ...found, writable: await canWrite(organizationId) };
 }
 
 export async function createCase(

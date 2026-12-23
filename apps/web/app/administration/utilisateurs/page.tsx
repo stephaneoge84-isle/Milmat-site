@@ -16,7 +16,7 @@ export default async function UserAdministrationPage() {
         <Link className="auth-brand" href="/espace">MILMAT <span>OS</span></Link>
         <nav className="admin-nav">
           <Link href="/espace">Mon espace</Link>
-          <span>Administration</span>
+          <Link href="/administration/organisations">Entreprises</Link>
         </nav>
       </header>
       <section className="private-welcome admin-welcome">

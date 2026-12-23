@@ -95,7 +95,7 @@ const loadUsers = useCallback(async () => {
         );
       } else {
         setSuccess(
-          "Compte d'authentification et identité métier associés. L'utilisateur pourra accéder à MILMAT OS après connexion."
+          "Compte d'authentification et identité métier associés. Rattachez maintenant l'utilisateur à une entreprise, depuis la page « Entreprises »."
         );
         setName("");
         setEmail("");
@@ -226,7 +226,7 @@ const loadUsers = useCallback(async () => {
         )}
 
         <p className="user-admin-footnote">
-          La création d&apos;un compte provisionne également son identité métier MILMAT OS. La gestion des rôles organisationnels sera effectuée dans les modules d&apos;administration des organisations.
+          La création d&apos;un compte provisionne également son identité métier MILMAT OS. Pour lui donner accès aux dossiers d&apos;une entreprise, passez ensuite par la page « Entreprises ».
         </p>
       </section>
     </div>

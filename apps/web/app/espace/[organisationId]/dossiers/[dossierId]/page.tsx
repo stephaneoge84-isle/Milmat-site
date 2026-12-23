@@ -37,7 +37,8 @@ export default async function CasePage({ params, searchParams }: Props) {
         {messages[message] && <p className="user-admin-success" role="status">{messages[message]}</p>}
         {errors[message] && <p className="user-admin-error" role="alert">{errors[message]}</p>}
 
-        {item.qualifiedAt ? (
+        {!item.writable && <p className="private-note">Votre accès est en lecture seule.</p>}
+        {item.qualifiedAt || !item.writable ? (
           item.answers.map((entry, index) => (
             <div className="case-answer" key={entry.questionId}>
               <strong>{index + 1}. {entry.question}</strong>

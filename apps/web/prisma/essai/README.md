@@ -1,6 +1,6 @@
 # Base d'essai des dossiers
 
-Base locale et jetable, avec deux entreprises fictives. `milmat_os` n'est ni lue
+Base locale et jetable, avec deux entreprises fictives et un administrateur. `milmat_os` n'est ni lue
 ni modifiée. N'y saisir aucune donnée réelle.
 
 Prérequis : PostgreSQL 16 démarré sur le Mac, et un compte PostgreSQL
@@ -10,7 +10,7 @@ administrateur au nom de l'utilisateur du Mac. Avec un autre compte, définir
 ```bash
 npm install
 npx prisma generate
-npm run essai:base   # crée milmat_os_essai et .env.local, affiche les deux comptes
+npm run essai:base   # crée milmat_os_essai et .env.local, affiche les trois comptes
 npm run test:base    # vérifie la séparation des deux entreprises
 npm run dev
 ```
@@ -29,6 +29,11 @@ existe déjà. Elle crée aussi un compte PostgreSQL propre à l'essai,
 Le serveur contrôle la permission, puis PostgreSQL la contrôle une seconde fois
 (`prisma/drafts/cases.draft.sql`).
 
+L'administrateur crée les entreprises et attribue les accès dans
+`/administration/organisations`. Chaque opération est journalisée dans `AuditEvent`,
+que l'application ne peut ni modifier ni effacer. Il n'a pas accès aux dossiers,
+sauf s'il se rattache lui-même à une entreprise : ce rattachement est journalisé.
+
 ## Supprimer l'essai
 
 ```bash
@@ -42,4 +47,5 @@ rm .env.local
 - choisir un hébergeur dans l'Union européenne (ADR-001) ;
 - transformer les brouillons SQL en migration relue, avec sauvegarde préalable ;
 - fermer l'accès réseau à PostgreSQL (ADR-002) ;
-- journaliser les opérations sensibles, et prévoir export et suppression des données.
+- vérifier que `identity.memberships` accepte le statut `suspended` dans la vraie base ;
+- journaliser aussi les consultations et exports sensibles, et prévoir export et suppression des données.

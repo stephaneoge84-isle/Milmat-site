@@ -46,7 +46,7 @@ try {
 }
 
 // Reproduit l'état attendu de milmat_os (identity et Better Auth, sans table
-// de dossiers), puis applique les deux brouillons SQL.
+// de dossiers), puis applique les brouillons SQL dans l'ordre.
 prismaCli(["db", "push", "--skip-generate"]);
 runSql(`
   DROP TABLE public."CaseAnswer", public."CaseParticipant", public."DocumentVersion", public."Document",
@@ -65,28 +65,22 @@ runSql(`
 `);
 runFile("prisma/drafts/identity-rls-policies.draft.sql");
 runFile("prisma/drafts/cases.draft.sql");
+runFile("prisma/drafts/administration.draft.sql");
 
 const accounts = [
   { key: "a", name: "Artisan Exemple", organization: "Menuiserie Exemple (fictive)" },
   { key: "b", name: "Commerce Exemple", organization: "Boutique Exemple (fictive)" },
+  { key: "admin", name: "Admin Essai", admin: true },
 ].map((account) => ({ ...account, email: `essai-${account.key}@example.com`, password: secret(8) }));
 
 const owner = connect(ownerUrl);
 try {
-  const role = await owner.role.create({
-    data: {
-      code: "client_dirigeant",
-      label: "Dirigeant client",
-      permissions: {
-        create: ["case:read", "case:write"].map((code) => ({ permission: { create: { code } } })),
-      },
-    },
-  });
-  for (const { key, name, email, password, organization } of accounts) {
+  const role = await owner.role.findUniqueOrThrow({ where: { code: "client_dirigeant" } });
+  for (const { key, name, email, password, organization, admin: isAdmin } of accounts) {
     const id = `essai-${key}`;
     await owner.authUser.create({
       data: {
-        id, name, email, emailVerified: true,
+        id, name, email, emailVerified: true, role: isAdmin ? "admin" : "user",
         accounts: { create: { id: `${id}-compte`, accountId: id, providerId: "credential", password: await hashPassword(password) } },
       },
     });
@@ -94,12 +88,14 @@ try {
       data: {
         authProvider: "local", authSubject: id, email, emailVerified: true, status: "active",
         profile: { create: { firstName: name.split(" ")[0], lastName: name.split(" ")[1] } },
-        memberships: {
-          create: {
-            organization: { create: { name: organization, organizationType: "business" } },
-            roles: { create: { roleId: role.id } },
+        ...(organization && {
+          memberships: {
+            create: {
+              organization: { create: { name: organization, organizationType: "business" } },
+              roles: { create: { roleId: role.id } },
+            },
           },
-        },
+        }),
       },
     });
   }
@@ -120,5 +116,5 @@ writeFileSync(".env.local", [
 ].join("\n"), { mode: 0o600 });
 
 console.log(`\nBase d'essai ${DATABASE} prête. Comptes fictifs :\n`);
-for (const { organization, email, password } of accounts) console.log(`  ${organization}\n    e-mail : ${email}\n    mot de passe : ${password}\n`);
+for (const { organization, email, password } of accounts) console.log(`  ${organization ?? "Administrateur MILMAT (essai)"}\n    e-mail : ${email}\n    mot de passe : ${password}\n`);
 console.log("Lancez « npm run dev », puis ouvrez l'adresse affichée, suivie de /connexion\n");

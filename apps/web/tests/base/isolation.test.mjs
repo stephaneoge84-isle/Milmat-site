@@ -8,14 +8,14 @@ if (new URL(process.env.DATABASE_URL).pathname !== "/milmat_os_essai") throw new
 const prisma = new PrismaClient({ log: [] });
 const ROLLBACK = new Error("rollback");
 
-const as = (subject, operation) =>
+const as = (subject, operation, isAdmin = false) =>
   prisma.$transaction(async (tx) => {
-    if (subject) await tx.$queryRaw`SELECT set_config('app.auth_subject', ${subject}, true)`;
+    if (subject) await tx.$queryRaw`SELECT set_config('app.auth_subject', ${subject}, true), set_config('app.is_admin', ${String(isAdmin)}, true)`;
     return operation(tx);
   });
 /** Exécute puis annule : la base d'essai ressort inchangée. */
-const dryRun = async (subject, operation) => {
-  await as(subject, async (tx) => { await operation(tx); throw ROLLBACK; }).catch((error) => { if (error !== ROLLBACK) throw error; });
+const dryRun = async (subject, operation, isAdmin = false) => {
+  await as(subject, async (tx) => { await operation(tx); throw ROLLBACK; }, isAdmin).catch((error) => { if (error !== ROLLBACK) throw error; });
 };
 const me = (subject) =>
   as(subject, async (tx) => {
@@ -85,4 +85,30 @@ test("l'identité ne reste pas sur la connexion après la transaction", async ()
     const [row] = await prisma.$queryRaw`SELECT coalesce(current_setting('app.auth_subject', true), '') AS subject`;
     assert.equal(row.subject, "");
   }
+});
+
+test("un client ne peut ni créer une entreprise, ni s'attribuer un accès, ni lire le journal", async () => {
+  await assert.rejects(as(a.subject, (tx) => tx.organization.create({ data: { name: "X", organizationType: "business" } })), /row-level security/);
+  await assert.rejects(as(a.subject, (tx) => tx.membership.create({ data: { userId: a.userId, organizationId: b.organizationId } })), /row-level security/);
+  await dryRun(a.subject, async (tx) => {
+    assert.equal((await tx.membership.updateMany({ data: { status: "active" } })).count, 0);
+    assert.equal((await tx.membershipRoleAssignment.deleteMany()).count, 0);
+    assert.equal(await tx.auditEvent.count(), 0);
+  });
+});
+
+test("un administrateur gère les accès sans voir les dossiers", async () => {
+  await dryRun(a.subject, async (tx) => {
+    await tx.case.create({ data: newCase(a) });
+    await tx.$queryRaw`SELECT set_config('app.auth_subject', 'essai-admin', true), set_config('app.is_admin', 'true', true)`;
+    assert.ok((await tx.organization.count()) >= 2);
+    assert.equal(await tx.case.count(), 0);
+  });
+});
+
+test("le journal ne peut être ni signé pour un autre, ni modifié, ni effacé", async () => {
+  const event = { action: "test", resourceType: "test" };
+  await assert.rejects(as("essai-admin", (tx) => tx.auditEvent.create({ data: { ...event, actorId: a.userId } }), true), /row-level security/);
+  await assert.rejects(as("essai-admin", (tx) => tx.auditEvent.updateMany({ data: event }), true), /permission denied/);
+  await assert.rejects(as("essai-admin", (tx) => tx.auditEvent.deleteMany(), true), /permission denied/);
 });

@@ -54,7 +54,10 @@ export default async function PrivateWorkspacePage() {
 <Link className="auth-brand" href="/">MILMAT <span>OS</span></Link> 
 <nav className="admin-nav">
   {session.user.role === "admin" && (
-    <Link href="/administration/utilisateurs">Administration</Link>
+    <>
+      <Link href="/administration/organisations">Entreprises</Link>
+      <Link href="/administration/utilisateurs">Utilisateurs</Link>
+    </>
   )}
   <SignOutButton />
 </nav>

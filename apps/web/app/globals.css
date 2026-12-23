@@ -126,3 +126,10 @@
 .case-text{margin:0;color:#4d6071;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
 .case-buttons{display:flex;flex-wrap:wrap;gap:12px;margin-top:18px}
 .secondary-button{padding:12px 16px;border:1px solid #4a7ba7;border-radius:6px;background:#fff;color:#1f3864;font:inherit;font-size:13px;font-weight:650;cursor:pointer}
+.member-form{display:grid;grid-template-columns:2fr 1fr auto;gap:12px;align-items:end;margin-top:18px}
+.member-form label{display:grid;gap:7px;min-width:0;color:#344b5e;font-size:14px;font-weight:650}
+.member-form select{width:100%;min-width:0;box-sizing:border-box;padding:11px 12px;border:1px solid #cbd7df;border-radius:8px;background:#fff;color:#263d50;font:inherit;font-weight:400}
+.case-space .user-admin-panel h2{margin:0 0 6px}
+@media(max-width:700px){.member-form{grid-template-columns:1fr}}
+.user-admin{grid-template-columns:minmax(0,1fr)}
+.admin-nav{flex-wrap:wrap}

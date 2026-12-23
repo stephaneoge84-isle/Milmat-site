@@ -12,7 +12,7 @@ type Props = {
 export default async function CasesPage({ params, searchParams }: Props) {
   const { organisationId } = await params;
   const { message } = await searchParams;
-  const { organization, cases } = await listCases(organisationId);
+  const { organization, cases, writable } = await listCases(organisationId);
 
   return (
     <main className="private-page">
@@ -33,6 +33,7 @@ export default async function CasesPage({ params, searchParams }: Props) {
           </Link>
         ))}
 
+        {writable ? <>
         <h2>Nouveau dossier</h2>
         <form className="case-form" action={createCaseAction.bind(null, organisationId)}>
           <label htmlFor="category">Dans quel domaine se situe votre besoin ?</label>
@@ -43,6 +44,7 @@ export default async function CasesPage({ params, searchParams }: Props) {
           <textarea id="description" name="description" rows={4} maxLength={5000} />
           <button className="primary-button" type="submit">Créer le dossier →</button>
         </form>
+        </> : <p className="private-note">Votre accès est en lecture seule.</p>}
       </section>
     </main>
   );
