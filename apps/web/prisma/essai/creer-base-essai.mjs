@@ -21,14 +21,11 @@ if (existsSync(".env.local")) throw new Error(".env.local existe déjà : rien n
 const ownerUrl = new URL(adminUrl);
 ownerUrl.pathname = `/${DATABASE}`;
 const connect = (url) => new PrismaClient({ datasourceUrl: String(url), log: [] });
-const prismaCli = (args, input) =>
+const prismaCli = (args) =>
   execFileSync("npx", ["prisma", ...args], {
-    input,
     env: { ...process.env, DATABASE_URL: String(ownerUrl) },
-    stdio: ["pipe", "ignore", "inherit"],
+    stdio: ["ignore", "ignore", "inherit"],
   });
-const runSql = (sql) => prismaCli(["db", "execute", "--stdin", "--url", String(ownerUrl)], sql);
-const runFile = (file) => prismaCli(["db", "execute", "--file", file, "--url", String(ownerUrl)]);
 
 const appPassword = secret(18);
 const admin = connect(adminUrl);
@@ -45,29 +42,7 @@ try {
   await admin.$disconnect();
 }
 
-// Reproduit l'état attendu de milmat_os (identity et Better Auth, sans table
-// de dossiers), puis applique les brouillons SQL dans l'ordre.
-prismaCli(["db", "push", "--skip-generate"]);
-runSql(`
-  DROP TABLE public."CaseAnswer", public."CaseParticipant", public."DocumentVersion", public."Document",
-    public."Case", public."Consent", public."AuditEvent";
-  DROP TYPE public."CaseStatus", public."ParticipantRole", public."DocumentStatus";
-  ALTER TABLE public.auth_users DROP COLUMN "mustChangePassword";
-  ALTER TABLE identity.users ENABLE ROW LEVEL SECURITY;
-  ALTER TABLE identity.profiles ENABLE ROW LEVEL SECURITY;
-  ALTER TABLE identity.organizations ENABLE ROW LEVEL SECURITY;
-  ALTER TABLE identity.memberships ENABLE ROW LEVEL SECURITY;
-  ALTER TABLE identity.roles ENABLE ROW LEVEL SECURITY;
-  ALTER TABLE identity.permissions ENABLE ROW LEVEL SECURITY;
-  ALTER TABLE identity.membership_roles ENABLE ROW LEVEL SECURITY;
-  ALTER TABLE identity.role_permissions ENABLE ROW LEVEL SECURITY;
-  GRANT SELECT, INSERT, UPDATE, DELETE ON
-    public.auth_users, public.auth_sessions, public.auth_accounts, public.auth_verifications TO milmat_app;
-`);
-runFile("prisma/drafts/identity-rls-policies.draft.sql");
-runFile("prisma/drafts/cases.draft.sql");
-runFile("prisma/drafts/administration.draft.sql");
-runFile("prisma/drafts/mot-de-passe.draft.sql");
+prismaCli(["migrate", "deploy"]);
 
 const accounts = [
   { key: "a", name: "Artisan Exemple", organization: "Menuiserie Exemple (fictive)" },

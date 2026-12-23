@@ -9,6 +9,12 @@ const trustedOrigins = (process.env.BETTER_AUTH_TRUSTED_ORIGINS ?? "")
   .map((origin) => origin.trim())
   .filter(Boolean);
 
+// Adresses du répartiteur de l'hébergeur : nécessaires pour limiter les essais de connexion par visiteur.
+const trustedProxies = (process.env.BETTER_AUTH_TRUSTED_PROXIES ?? "")
+  .split(",")
+  .map((proxy) => proxy.trim())
+  .filter(Boolean);
+
 export const auth = betterAuth({
   appName: "MILMAT OS",
   baseURL: process.env.BETTER_AUTH_URL,
@@ -78,5 +84,6 @@ export const auth = betterAuth({
   ],
   advanced: {
     useSecureCookies: process.env.NODE_ENV === "production",
+    ipAddress: { trustedProxies },
   },
 });

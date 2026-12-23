@@ -1,4 +1,5 @@
 import "server-only";
+import { Prisma } from "@prisma/client";
 import { withDatabaseContext, setDatabaseIdentity } from "@/lib/db-context";
 
 type AuthenticatedAuthUser = {
@@ -20,7 +21,7 @@ export async function ensureIdentityForAuthUser(
   adminAuthSubject: string,
 ) {
   const { firstName, lastName } = splitDisplayName(authUser.name);
-  return withDatabaseContext(
+  const provision = () => withDatabaseContext(
     { authSubject: adminAuthSubject, isAdmin: true },
     async (tx) =>
       tx.identityUser.upsert({
@@ -55,6 +56,13 @@ export async function ensureIdentityForAuthUser(
         },
       }),
   );
+  try {
+    return await provision();
+  } catch (error) {
+    // Two simultaneous first visits: the other one just created the identity.
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") return provision();
+    throw error;
+  }
 }
 
 /** Read-only identity resolution using a Better Auth subject from a verified session. */

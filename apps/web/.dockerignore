@@ -1,0 +1,9 @@
+node_modules
+.next
+.git
+.env*
+*.dump
+*.tsbuildinfo
+AGENTS.md
+tests
+prisma/essai

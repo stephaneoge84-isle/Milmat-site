@@ -1,0 +1,67 @@
+name: MILMAT OS image
+
+on:
+  push:
+    branches:
+      - feature/milmat-os-foundation
+      - essai/preparation-hebergement
+    paths:
+      - "apps/web/**"
+      - ".github/workflows/milmat-os-image.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Base jetable, propre à ce contrôle.
+env:
+  PGPASSWORD: controle
+  OWNER_URL: postgresql://postgres:controle@localhost:5432/milmat_os
+  APP_URL: postgresql://milmat_app:controle@localhost:5432/milmat_os
+
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: controle
+          POSTGRES_DB: milmat_os
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    defaults:
+      run:
+        working-directory: apps/web
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build images
+        run: |
+          docker build --target migration -t milmat-os-migration .
+          docker build --target application -t milmat-os .
+
+      - name: Prepare database
+        run: |
+          psql -h localhost -U postgres -d milmat_os -c "CREATE ROLE milmat_app LOGIN PASSWORD 'controle'"
+          docker run --rm --network host -e DATABASE_URL="$OWNER_URL" milmat-os-migration
+
+      - name: Refuse the owner account
+        run: |
+          code=0
+          timeout 30 docker run --rm --network host -e DATABASE_URL="$OWNER_URL" -e BETTER_AUTH_URL=http://localhost:3000 \
+            -e BETTER_AUTH_SECRET="$(openssl rand -base64 32)" milmat-os || code=$?
+          test "$code" = 1
+
+      - name: Start application
+        run: |
+          docker run -d --name app --network host -e DATABASE_URL="$APP_URL" -e BETTER_AUTH_URL=http://localhost:3000 \
+            -e BETTER_AUTH_SECRET="$(openssl rand -base64 32)" milmat-os
+          curl --retry 15 --retry-delay 2 --retry-all-errors --fail-with-body http://localhost:3000/api/sante
+          curl --fail -s http://localhost:3000/connexion | grep -q "Connexion"
+          test "$(docker exec app id -u)" != 0
+
+      - name: Show logs
+        if: failure()
+        run: docker logs app || true
