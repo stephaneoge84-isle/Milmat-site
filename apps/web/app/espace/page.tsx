@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getIdentityForAuthUser } from "@/lib/identity";
+import { ensureIdentityForAuthUser, getIdentityForAuthUser } from "@/lib/identity";
 import { requireSession } from "@/lib/session";
 import { SignOutButton } from "@/components/sign-out-button";
 
@@ -8,7 +8,13 @@ export default async function PrivateWorkspacePage() {
 
   // Authentication alone does not grant a business identity.
   // Provisioning is performed only by the controlled admin workflow.
-  const identity = await getIdentityForAuthUser(session.user.id);
+  // A verified administrator provisions their own identity on first access:
+  // otherwise nobody could activate the first account.
+  const identity =
+    (await getIdentityForAuthUser(session.user.id)) ??
+    (session.user.role === "admin"
+      ? await ensureIdentityForAuthUser(session.user, session.user.id)
+      : null);
 
   if (!identity) {
     return (

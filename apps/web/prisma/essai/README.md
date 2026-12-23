@@ -62,3 +62,13 @@ rm .env.local
 - fermer l'accès réseau à PostgreSQL (ADR-002) ;
 - vérifier que `identity.memberships` accepte le statut `suspended` dans la vraie base ;
 - journaliser aussi les consultations et exports sensibles, et prévoir export et suppression des données.
+
+## Mettre à jour la base locale milmat_os
+
+```bash
+./prisma/mise-a-jour/base-locale.sh
+```
+
+Le script sauvegarde la base dans `~/Sauvegardes-MILMAT`, puis applique les
+brouillons SQL dans une seule transaction : en cas d'erreur, rien n'est modifié.
+Il ne convient pas à un futur hébergement, qui demandera une migration relue.
