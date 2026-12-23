@@ -20,6 +20,7 @@ const actions: Record<string, string> = {
   "membership.set": "Accès attribué",
   "membership.suspended": "Accès suspendu",
   "membership.activated": "Accès rétabli",
+  "password.reset": "Mot de passe provisoire attribué",
 };
 
 type Person = { email: string; profile: { firstName: string | null; lastName: string | null } | null };

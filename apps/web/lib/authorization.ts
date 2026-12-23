@@ -17,6 +17,9 @@ export async function requireOrganizationPermission(
 
   const session = await auth.api.getSession({ headers: requestHeaders });
   if (!session) return { ok: false, status: 401, error: "Authentification requise." };
+  if (session.user.mustChangePassword) {
+    return { ok: false, status: 403, error: "Le mot de passe provisoire doit être changé." };
+  }
 
   const result = await getIdentityWithOrganizationPermission(
     session.user.id,

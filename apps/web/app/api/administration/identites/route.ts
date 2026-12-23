@@ -7,7 +7,7 @@ import { ensureIdentityForAuthUser } from "@/lib/identity";
 export async function POST(request: Request) {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) return NextResponse.json({ error: "Authentification requise." }, { status: 401 });
-  if (session.user.role !== "admin") {
+  if (session.user.role !== "admin" || session.user.mustChangePassword) {
     return NextResponse.json({ error: "Droits administrateur requis." }, { status: 403 });
   }
 

@@ -1,14 +1,9 @@
 import Link from "next/link";
-import { headers } from "next/headers";
-import { redirect } from "next/navigation";
-import { auth } from "@/lib/auth";
+import { requireAdministrator } from "@/lib/administration";
 import { UserAdministration } from "@/components/user-administration";
 
 export default async function UserAdministrationPage() {
-  const session = await auth.api.getSession({ headers: await headers() });
-
-  if (!session) redirect("/connexion");
-  if (session.user.role !== "admin") redirect("/espace");
+  const administrator = await requireAdministrator();
 
   return (
     <main className="private-page">
@@ -23,7 +18,7 @@ export default async function UserAdministrationPage() {
         <p className="auth-eyebrow">ADMINISTRATION MILMAT OS</p>
         <h1>Gestion des utilisateurs</h1>
         <p>Créez les comptes des personnes autorisées à accéder à MILMAT OS.</p>
-        <UserAdministration />
+        <UserAdministration currentUserId={administrator.id} />
       </section>
     </main>
   );

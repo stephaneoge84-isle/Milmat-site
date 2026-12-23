@@ -1,7 +1,9 @@
 
 "use client";
 
+import Link from "next/link";
 import { FormEvent, useCallback, useEffect, useState } from "react";
+import { resetPasswordAction } from "@/app/administration/utilisateurs/actions";
 import { authClient } from "@/lib/auth-client";
 
 type ManagedUser = {
@@ -10,11 +12,15 @@ type ManagedUser = {
   email: string;
   role?: string | null;
   banned?: boolean | null;
+  mustChangePassword?: boolean | null;
   emailVerified?: boolean;
   createdAt: Date | string;
 };
 
-export function UserAdministration() {
+export function UserAdministration({ currentUserId }: { currentUserId: string }) {
+  const [provisional, setProvisional] = useState<{ email: string; password: string } | null>(null);
+  const [resetting, setResetting] = useState(false);
+  const [resetError, setResetError] = useState("");
   const [users, setUsers] = useState<ManagedUser[]>([]);
   const [loading, setLoading] = useState(true);
   const [creating, setCreating] = useState(false);
@@ -49,6 +55,23 @@ const loadUsers = useCallback(async () => {
   useEffect(() => {
   void Promise.resolve().then(() => loadUsers());
 }, [loadUsers]);
+
+  async function resetPassword(user: ManagedUser) {
+    if (!window.confirm(`Attribuer un nouveau mot de passe provisoire à ${user.email} ? Son mot de passe actuel ne fonctionnera plus et ses appareils seront déconnectés.`)) return;
+    setResetting(true);
+    setResetError("");
+    setProvisional(null);
+    try {
+      const password = await resetPasswordAction(user.id);
+      if (password) setProvisional({ email: user.email, password });
+      else setResetError("Le mot de passe n'a pas été changé : ce compte n'est plus disponible.");
+      await loadUsers();
+    } catch {
+      setResetError("Une erreur est survenue. Recommencez pour obtenir un mot de passe valable.");
+    } finally {
+      setResetting(false);
+    }
+  }
 
   async function createUser(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -95,7 +118,7 @@ const loadUsers = useCallback(async () => {
         );
       } else {
         setSuccess(
-          "Compte d'authentification et identité métier associés. Rattachez maintenant l'utilisateur à une entreprise, depuis la page « Entreprises »."
+          "Compte d'authentification et identité métier associés. L'utilisateur devra changer son mot de passe à la première connexion. Rattachez maintenant l'utilisateur à une entreprise, depuis la page « Entreprises »."
         );
         setName("");
         setEmail("");
@@ -155,7 +178,7 @@ const loadUsers = useCallback(async () => {
               maxLength={128}
             />
             <small>
-              12 caractères minimum. Transmettez-le à l&apos;utilisateur par un canal sécurisé.
+              12 caractères minimum. Transmettez-le à l&apos;utilisateur par un canal sécurisé : il devra le remplacer à sa première connexion.
             </small>
           </label>
 
@@ -193,6 +216,14 @@ const loadUsers = useCallback(async () => {
           </button>
         </div>
 
+        {resetError && <p className="user-admin-error" role="alert">{resetError}</p>}
+        {provisional && (
+          <p className="user-admin-success" role="status">
+            Mot de passe provisoire de {provisional.email} : <code className="provisional-password">{provisional.password}</code><br />
+            Notez-le maintenant, il ne sera plus affiché. L&apos;utilisateur devra le remplacer à sa prochaine connexion.
+          </p>
+        )}
+
         {loading ? (
           <p>Chargement des utilisateurs…</p>
         ) : users.length === 0 ? (
@@ -205,6 +236,7 @@ const loadUsers = useCallback(async () => {
                   <th>Utilisateur</th>
                   <th>Rôle</th>
                   <th>Statut</th>
+                  <th>Mot de passe</th>
                 </tr>
               </thead>
               <tbody>
@@ -218,6 +250,14 @@ const loadUsers = useCallback(async () => {
                       {user.role === "admin" ? "Administrateur" : "Utilisateur"}
                     </td>
                     <td>{user.banned ? "Suspendu" : "Actif"}</td>
+                    <td>
+                      {user.mustChangePassword && <small>Provisoire</small>}
+                      {user.id === currentUserId ? <Link href="/compte">Mon compte</Link> : (
+                        <button className="text-button" type="button" disabled={resetting} onClick={() => void resetPassword(user)} aria-label={`Nouveau mot de passe provisoire pour ${user.email}`}>
+                          Réinitialiser
+                        </button>
+                      )}
+                    </td>
                   </tr>
                 ))}
               </tbody>

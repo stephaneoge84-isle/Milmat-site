@@ -52,6 +52,7 @@ runSql(`
   DROP TABLE public."CaseAnswer", public."CaseParticipant", public."DocumentVersion", public."Document",
     public."Case", public."Consent", public."AuditEvent";
   DROP TYPE public."CaseStatus", public."ParticipantRole", public."DocumentStatus";
+  ALTER TABLE public.auth_users DROP COLUMN "mustChangePassword";
   ALTER TABLE identity.users ENABLE ROW LEVEL SECURITY;
   ALTER TABLE identity.profiles ENABLE ROW LEVEL SECURITY;
   ALTER TABLE identity.organizations ENABLE ROW LEVEL SECURITY;
@@ -66,6 +67,7 @@ runSql(`
 runFile("prisma/drafts/identity-rls-policies.draft.sql");
 runFile("prisma/drafts/cases.draft.sql");
 runFile("prisma/drafts/administration.draft.sql");
+runFile("prisma/drafts/mot-de-passe.draft.sql");
 
 const accounts = [
   { key: "a", name: "Artisan Exemple", organization: "Menuiserie Exemple (fictive)" },
@@ -80,7 +82,7 @@ try {
     const id = `essai-${key}`;
     await owner.authUser.create({
       data: {
-        id, name, email, emailVerified: true, role: isAdmin ? "admin" : "user",
+        id, name, email, emailVerified: true, role: isAdmin ? "admin" : "user", mustChangePassword: false,
         accounts: { create: { id: `${id}-compte`, accountId: id, providerId: "credential", password: await hashPassword(password) } },
       },
     });

@@ -1,18 +1,19 @@
 import "server-only";
 import { headers } from "next/headers";
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import { requireOrganizationPermission } from "@/lib/authorization";
 import { withDatabaseContext } from "@/lib/db-context";
+import { requireSession } from "@/lib/session";
 import { qualifyRequest, type NeedCategory } from "@/lib/qualification/engine";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** Contrôle la session, l'identité et la permission avant toute requête sur les dossiers. */
 async function authorize(organizationId: string, permission: "case:read" | "case:write") {
+  await requireSession();
   if (!UUID.test(organizationId)) notFound();
   const access = await requireOrganizationPermission(await headers(), organizationId, permission);
   if (access.ok) return access;
-  if (access.status === 401) redirect("/connexion");
   notFound();
 }
 

@@ -1,9 +1,12 @@
 import "server-only";
+import { randomInt } from "node:crypto";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { withDatabaseContext, type IdentityTransaction } from "@/lib/db-context";
 import { ensureIdentityForAuthUser } from "@/lib/identity";
+import { prisma } from "@/lib/prisma";
+import { requireSession } from "@/lib/session";
 
 /** Valeurs autorisées par la contrainte SQL de identity.organizations. */
 export const organizationTypes = {
@@ -25,8 +28,7 @@ export type MemberRole = keyof typeof memberRoles;
 export type AdministrationResult = "ok" | "doublon" | "introuvable";
 
 export async function requireAdministrator() {
-  const session = await auth.api.getSession({ headers: await headers() });
-  if (!session) redirect("/connexion");
+  const session = await requireSession();
   if (session.user.role !== "admin") redirect("/espace");
   return session.user;
 }
@@ -127,4 +129,37 @@ export function setMembershipStatus(membershipId: string, status: "active" | "su
     await record(status === "active" ? "membership.activated" : "membership.suspended", membership.organizationId, membership.user.email);
     return "ok";
   });
+}
+
+/** Sans caractères ambigus (0/o, 1/l/i) : ce mot de passe est recopié une seule fois. */
+function provisionalPassword() {
+  const alphabet = "abcdefghjkmnpqrstuvwxyz23456789";
+  const group = () => Array.from({ length: 4 }, () => alphabet[randomInt(alphabet.length)]).join("");
+  return [group(), group(), group(), group()].join("-");
+}
+
+/**
+ * Attribue un mot de passe provisoire et le renvoie, une seule fois.
+ * Le marquage « à changer » et la déconnexion du compte sont faits dans lib/auth.ts.
+ */
+export async function resetPassword(authUserId: string): Promise<string | null> {
+  const administrator = await requireAdministrator();
+  if (authUserId === administrator.id) return null;
+  const target = await prisma.authUser.findUnique({ where: { id: authUserId }, select: { email: true } });
+  if (!target) return null;
+  const actor = await ensureIdentityForAuthUser(administrator, administrator.id);
+  await withDatabaseContext({ authSubject: administrator.id, isAdmin: true }, (tx) =>
+    tx.auditEvent.create({
+      data: {
+        action: "password.reset",
+        actorId: actor.id,
+        resourceType: "auth_user",
+        resourceId: authUserId,
+        metadata: { detail: target.email },
+      },
+    }),
+  );
+  const newPassword = provisionalPassword();
+  await auth.api.setUserPassword({ body: { userId: authUserId, newPassword }, headers: await headers() });
+  return newPassword;
 }

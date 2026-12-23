@@ -308,6 +308,8 @@ model AuthUser {
   banned        Boolean       @default(false)
   banReason     String?
   banExpires    DateTime?
+  // Vrai tant que le mot de passe est provisoire.
+  mustChangePassword Boolean  @default(true)
   createdAt     DateTime      @default(now())
   updatedAt     DateTime      @updatedAt
   sessions      AuthSession[]

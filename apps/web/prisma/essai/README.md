@@ -34,6 +34,19 @@ L'administrateur crée les entreprises et attribue les accès dans
 que l'application ne peut ni modifier ni effacer. Il n'a pas accès aux dossiers,
 sauf s'il se rattache lui-même à une entreprise : ce rattachement est journalisé.
 
+## Mots de passe
+
+Un compte créé par un administrateur, ou dont le mot de passe est réinitialisé,
+doit choisir son propre mot de passe avant d'accéder à son espace. Tout
+changement déconnecte les autres appareils. Les trois comptes d'essai en sont
+dispensés.
+
+Pour garder une base d'essai créée avant cet ajout :
+
+```bash
+psql milmat_os_essai -f prisma/drafts/mot-de-passe.draft.sql
+```
+
 ## Supprimer l'essai
 
 ```bash

@@ -1,18 +1,10 @@
 import Link from "next/link";
-import { headers } from "next/headers";
-import { redirect } from "next/navigation";
-import { auth } from "@/lib/auth";
 import { getIdentityForAuthUser } from "@/lib/identity";
+import { requireSession } from "@/lib/session";
 import { SignOutButton } from "@/components/sign-out-button";
 
 export default async function PrivateWorkspacePage() {
-  const session = await auth.api.getSession({
-    headers: await headers(),
-  });
-
-  if (!session) {
-    redirect("/connexion");
-  }
+  const session = await requireSession();
 
   // Authentication alone does not grant a business identity.
   // Provisioning is performed only by the controlled admin workflow.
@@ -24,7 +16,7 @@ export default async function PrivateWorkspacePage() {
         <section className="private-welcome">
           <p className="auth-eyebrow">ACTIVATION REQUISE</p>
           <h1>Votre compte n&apos;est pas encore activé.</h1>
-          <p>Votre connexion est valide, mais aucune identité métier MILMAT ne lui est associée. Contactez l&apos;administrateur.</p>
+          <p>Votre connexion est valide, mais votre accès n&apos;est pas encore ouvert. Contactez l&apos;administrateur.</p>
           <SignOutButton />
         </section>
       </main>
@@ -51,7 +43,7 @@ export default async function PrivateWorkspacePage() {
   return (
     <main className="private-page">
       <header className="private-header">
-<Link className="auth-brand" href="/">MILMAT <span>OS</span></Link> 
+        <Link className="auth-brand" href="/">MILMAT <span>OS</span></Link>
 <nav className="admin-nav">
   {session.user.role === "admin" && (
     <>
@@ -59,19 +51,18 @@ export default async function PrivateWorkspacePage() {
       <Link href="/administration/utilisateurs">Utilisateurs</Link>
     </>
   )}
+  <Link href="/compte">Mon compte</Link>
   <SignOutButton />
 </nav>
       </header>
       <section className="private-welcome">
         <p className="auth-eyebrow">ESPACE SÉCURISÉ</p>
         <h1>Bienvenue dans MILMAT OS.</h1>
-        <p>Votre session est authentifiée et votre identité métier est résolue.</p>
+        <p>Retrouvez ici les dossiers de votre entreprise.</p>
         <p className="private-identity">{displayName} · {identity.email}</p>
-        <p className="private-note">
-          {identity.memberships.length > 0
-            ? `${identity.memberships.length} organisation(s) active(s) associée(s) à votre compte.`
-            : "Votre identité est créée. Aucune organisation ne lui est encore associée."}
-        </p>
+        {identity.memberships.length === 0 && (
+          <p className="private-note">Aucune entreprise n&apos;est encore rattachée à votre compte. Contactez MILMAT pour ouvrir votre accès.</p>
+        )}
         {identity.memberships.map(({ organization }) => (
           <Link key={organization.id} className="case-link" href={`/espace/${organization.id}/dossiers`}>
             <strong>{organization.name}</strong>
