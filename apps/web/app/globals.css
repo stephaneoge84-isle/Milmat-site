@@ -139,3 +139,6 @@
 @media(max-width:640px){.brand .milmat-logo{width:88px}}
 .provisional-password{font-size:16px;font-weight:700;letter-spacing:.04em;user-select:all;overflow-wrap:anywhere}
 .user-table td small+.text-button{margin-top:4px}
+.sign-in-link{display:inline-flex;align-items:center;text-decoration:none}
+.profile-panel .sign-in-link{margin-top:18px}
+.demo-banner{margin:0;padding:10px 5.2%;border-bottom:1px solid var(--line);background:#eef3f7;color:#344b5e;font-size:13px;line-height:1.5}
